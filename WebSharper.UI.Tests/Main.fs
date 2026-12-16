@@ -665,7 +665,7 @@ module Main =
     let trigger (el: Dom.Element) (eventName: string) =
         Dom.Event(eventName, New []) |> el.DispatchEvent |> ignore
 
-    [<Inline "$el.click()">]
+    [<Inline "($el as HTMLElement).click()">]
     let click (el: Dom.Element) = X<unit>
 
     [<Inline "$el.matches($selector)">]
@@ -821,6 +821,16 @@ module Main =
                 equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-green")) true "class set"
                 rv.Value <- false
                 equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-green")) false "class removed"
+                unmount host
+            }
+
+            Test "ClassPred and Prop with an expression of V" {
+                let rv = Var.Create 1
+                let el = Elt.input [ Attr.ClassPred "is-one" (rv.V = 1); Attr.Prop "disabled" (rv.V = 2) ] []
+                let host = mount el
+                equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-one", (el.Dom?disabled : bool))) (true, false) "initial"
+                rv.Value <- 2
+                equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-one", (el.Dom?disabled : bool))) (false, true) "after var change"
                 unmount host
             }
 

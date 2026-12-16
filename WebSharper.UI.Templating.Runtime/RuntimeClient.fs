@@ -121,7 +121,8 @@ type GetOrLoadTemplateMacro() =
         let rec loadRef inlineBaseName = function
             | I.NewTuple ([I.Value (String baseName); name; src], _) ->
                 let td, m = getOrAddFunc baseName name src (NewArray []) inlineBaseName
-                Call(None, NonGeneric td, NonGeneric m, [])
+                // no holes: only loads the template (the argument is explicit for TypeScript)
+                Call(None, NonGeneric td, NonGeneric m, [ Expression.Undefined ])
             | _ -> failwith "Expecting an array of 3-tuple literals for refs argument"
         and getOrAddFunc baseName name src refs inlineBaseName =
             let meKey = keyOf src
@@ -162,7 +163,8 @@ type GetOrLoadTemplateMacro() =
                                 Conditional(
                                     holes,
                                     Call(None, NonGeneric DocModule, NonGeneric GetOrLoadTemplateMethod, [eBaseName; name; Expression.Var elId; holes]),
-                                    Call(None, NonGeneric DocModule, NonGeneric LoadTemplateMethod, [eBaseName; name; Expression.Var elId])
+                                    // returns undefined, any in TypeScript not to make the other branch's Doc a union with void
+                                    Cast(TSType.Any, Call(None, NonGeneric DocModule, NonGeneric LoadTemplateMethod, [eBaseName; name; Expression.Var elId]))
                                 )
                             )]
                     )

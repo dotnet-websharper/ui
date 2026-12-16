@@ -59,4 +59,22 @@ Target.create "WS-StopAll" <| fun _ ->
 "WS-StopAll"
     ==> "CI-Commit"
 
+// Type-checks the TypeScript output of WebSharper.UI and its tests, unpacked by WebSharper.UI.TypeScript.Tests
+// (built by WebSharper.UI.sln). Fails on any error, see WebSharper.UI.TypeScript.Tests/README.md.
+Target.create "RunTypeScriptCheckRelease" <| fun _ ->
+    let dir = "WebSharper.UI.TypeScript.Tests"
+    let isWindows = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform System.Runtime.InteropServices.OSPlatform.Windows
+    let npm = if isWindows then Shell.Exec("cmd", "/c npm install --no-audit --no-fund", dir) else Shell.Exec("npm", "install --no-audit --no-fund", dir)
+    if npm <> 0 then
+        failwith "npm install failed in WebSharper.UI.TypeScript.Tests"
+    if Shell.Exec("node", "check.mjs", dir) <> 0 then
+        failwith "TypeScript output check failed, see WebSharper.UI.TypeScript.Tests/README.md"
+
+"WS-BuildRelease"
+    ?=> "RunTypeScriptCheckRelease"
+    ?=> "WS-Package"
+
+"RunTypeScriptCheckRelease"
+    ==> "CI-Release"
+
 RunTargets targets

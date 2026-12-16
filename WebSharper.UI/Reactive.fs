@@ -39,7 +39,8 @@ type Var<'T>() =
     abstract View : View<'T>
     abstract Id : string
 
-and [<JavaScript>] View<'T> =
+// the ViewOptimization inlines below erase the union: a view is its function in JavaScript
+and [<JavaScript; Type "() => $wstype(WebSharper.UI/WebSharper.UI.Snap`1)<$0>">] View<'T> =
     | View of (unit -> Snap<'T>)
 
 [<AutoOpen>]

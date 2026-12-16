@@ -74,9 +74,13 @@ module Client =
         let findByKey = Var.Create ""
         let found = 
             findByKey.View.BindInner(fun s -> 
-                myItems.TryFindByKeyAsView(int s).Map(function 
-                    | None -> "none" 
-                    | Some a -> a.name + ":" + a.description))
+                // the input is empty at first, and can hold any text
+                match System.Int32.TryParse s with
+                | true, key ->
+                    myItems.TryFindByKeyAsView(key).Map(function 
+                        | None -> "none" 
+                        | Some a -> a.name + ":" + a.description)
+                | _ -> View.Const "none")
 
         let chk = Var.Create true
 

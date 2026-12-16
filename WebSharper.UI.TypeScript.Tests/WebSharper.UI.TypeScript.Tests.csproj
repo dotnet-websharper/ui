@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unpacks the TypeScript output (.ts) of WebSharper.UI and its web tests into wwwroot/Scripts/WebSharper, check.mjs
+       type-checks it (README.md). The Bundle tests (WebSharper.UI.Tests, .Templating.Tests, .CSharp.Tests) are not
+       referenced: a bundle project's modules are laid out for its own bundle, not for unpacking. check.mjs checks their
+       .ts bundles. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <WebSharperTypeScriptOutput>true</WebSharperTypeScriptOutput>
+    <WebSharperTypeScriptDeclaration>false</WebSharperTypeScriptDeclaration>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="wsconfig.json" />
+    <None Include="tsconfig.json" />
+    <None Include="tsconfig.bundle.json" />
+    <None Include="check.mjs" />
+    <None Include="package.json" />
+    <None Include="README.md" />
+    <None Include="paket.references" />
+    <Compile Remove="wwwroot\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WebSharper.UI\WebSharper.UI.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.CSharp\WebSharper.UI.CSharp.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.Templating.Common\WebSharper.UI.Templating.Common.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.Templating.Runtime\WebSharper.UI.Templating.Runtime.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.Templating\WebSharper.UI.Templating.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.Templating.ServerSide.Tests\WebSharper.UI.Templating.ServerSide.Tests.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.Routing.Tests\WebSharper.UI.Routing.Tests.fsproj" />
+    <ProjectReference Include="..\WebSharper.UI.CSharp.Templating.ServerSide.Tests\WebSharper.UI.CSharp.Templating.ServerSide.Tests.csproj" />
+  </ItemGroup>
+  <Import Project="..\.paket\Paket.Restore.targets" />
+</Project>

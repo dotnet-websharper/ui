@@ -292,7 +292,7 @@ type CheckedInput<'T> =
 [<JavaScript; Name "WebSharper.UI.BindVar">]
 module BindVar =
 
-    [<JavaScript; Inline "$e.checkValidity?$e.checkValidity():true">]
+    [<JavaScript; Inline "($e as any).checkValidity?($e as any).checkValidity():true">]
     let CheckValidity (e: Dom.Element) = X<bool>
 
     type Init = Dom.Element -> unit

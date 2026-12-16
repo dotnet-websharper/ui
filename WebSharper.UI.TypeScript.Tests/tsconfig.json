@@ -1,0 +1,18 @@
+// Type-checks the TypeScript output of WebSharper.UI and its tests (wwwroot/Scripts/WebSharper), see README.md.
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": false,
+    "types": [],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [ "ES2023", "DOM", "DOM.Iterable" ],
+    "allowImportingTsExtensions": true
+  },
+  "include": [ "wwwroot/Scripts/WebSharper/**/*.ts" ],
+  // Source/ holds copies of the .NET sources for source maps. WebSharper.UI.CSharp.Tests is a Bundle project (referenced
+  // by WebSharper.UI.Routing.Tests), its modules are laid out for its own bundle, not for unpacking.
+  "exclude": [ "**/Source/**", "**/node_modules/**", "wwwroot/Scripts/WebSharper/WebSharper.UI.CSharp.Tests/**" ]
+}
