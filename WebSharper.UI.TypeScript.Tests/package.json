@@ -1,0 +1,8 @@
+{
+  "name": "websharper-ui-typescript-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

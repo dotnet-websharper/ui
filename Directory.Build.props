@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The packages carry the TypeScript modules (.ts) of WebSharper.UI next to the JavaScript, for projects that turn
+         on TypeScript output; WebSharper.UI.TypeScript.Tests type-checks them with those of the tests. -->
+    <WebSharperTypeScriptOutput Condition=" '$(WebSharperTypeScriptOutput)' == '' ">true</WebSharperTypeScriptOutput>
+  </PropertyGroup>
+</Project>
