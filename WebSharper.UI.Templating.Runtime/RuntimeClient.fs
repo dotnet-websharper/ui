@@ -163,7 +163,8 @@ type GetOrLoadTemplateMacro() =
                                 Conditional(
                                     holes,
                                     Call(None, NonGeneric DocModule, NonGeneric GetOrLoadTemplateMethod, [eBaseName; name; Expression.Var elId; holes]),
-                                    Call(None, NonGeneric DocModule, NonGeneric LoadTemplateMethod, [eBaseName; name; Expression.Var elId])
+                                    // returns undefined, any in TypeScript not to make the other branch's Doc a union with void
+                                    Cast(TSType.Any, Call(None, NonGeneric DocModule, NonGeneric LoadTemplateMethod, [eBaseName; name; Expression.Var elId]))
                                 )
                             )]
                     )
