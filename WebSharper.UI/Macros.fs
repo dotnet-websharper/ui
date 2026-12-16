@@ -390,7 +390,7 @@ module Macros =
         inherit Macro()
 
         override this.TranslateCall(call) =
-            match V.Visit call.Compilation stringT call.Arguments[1] with
+            match V.Visit call.Compilation boolT call.Arguments[1] with
             | V.Kind.Const _ -> MacroFallback
             | V.Kind.View e -> MacroOk (Call (None, clientAttrModule, attrDynClassFn, [call.Arguments[0]; e]))
 
@@ -399,7 +399,7 @@ module Macros =
 
         override this.TranslateCall(call) =
             let targ = call.Method.Generics[0]
-            match V.Visit call.Compilation stringT call.Arguments[1] with
+            match V.Visit call.Compilation targ call.Arguments[1] with
             | V.Kind.Const _ -> MacroFallback
             | V.Kind.View e -> MacroOk (Call (None, clientAttrModule, attrDynPropFn targ, [call.Arguments[0]; e]))
 
