@@ -145,7 +145,7 @@ let Vars = TestCategory "Server-bound vars" {
         let multi = getElt "svt-set-multi"
         equal (multi?selectedOptions?length : int) 1
         equal (multi?selectedOptions?item(0)?value : string) "n"
-        equal (getElt "svt-out").TextContent "t||1.5|true|a|y|set on the server"
+        equal (getElt "svt-out").TextContent "t||1.5|True|a|y|set on the server"
         // both are bound
         let text = getElt "svt-notype"
         text?value <- "typed"
@@ -159,7 +159,7 @@ let Vars = TestCategory "Server-bound vars" {
                 do! Async.Sleep 50
                 return (getElt "svt-out").TextContent
             })
-            "t|typed|1.5|true|a|y|changed"
+            "t|typed|1.5|True|a|y|changed"
     }
 }
 
