@@ -824,6 +824,16 @@ module Main =
                 unmount host
             }
 
+            Test "ClassPred and Prop with an expression of V" {
+                let rv = Var.Create 1
+                let el = Elt.input [ Attr.ClassPred "is-one" (rv.V = 1); Attr.Prop "disabled" (rv.V = 2) ] []
+                let host = mount el
+                equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-one", (el.Dom?disabled : bool))) (true, false) "initial"
+                rv.Value <- 2
+                equalMsgAsync (afterUpdate (fun () -> el.HasClass "is-one", (el.Dom?disabled : bool))) (false, true) "after var change"
+                unmount host
+            }
+
             Test "Style with V" {
                 let rv = Var.Create "red"
                 let el = Elt.div [ Attr.Style "color" rv.V ] []
