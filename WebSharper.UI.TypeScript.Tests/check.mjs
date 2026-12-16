@@ -19,12 +19,13 @@
 // $end{copyright}
 
 // TypeScript output check: type-checks the .ts modules of WebSharper.UI and its tests, unpacked by this project into
-// wwwroot/Scripts/WebSharper, with the settings in tsconfig.json. Fails on any error.
+// wwwroot/Scripts/WebSharper (ts), and the .ts bundles of the Bundle tests (tests, templating, csharp), with the settings
+// in tsconfig.json. Fails on any error.
 //
 //   node check.mjs            print the number of errors per file, fail when there are any
 //   node check.mjs --list     also print every error
 //
-// Build this project first (it builds the tests it references) and run `npm install` here. See README.md.
+// Build WebSharper.UI.sln first and run `npm install` here. See README.md.
 
 import { existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -35,8 +36,12 @@ const list = process.argv.includes("--list");
 
 const ts = (await import("typescript")).default;
 
+const bundle = name => ({ config: join(here, "tsconfig.bundle.json"), root: join(here, "..", name, "wwwroot", "Content") });
 const corpora = {
   ts: { config: join(here, "tsconfig.json"), root: join(here, "wwwroot", "Scripts", "WebSharper") },
+  tests: bundle("WebSharper.UI.Tests"),
+  templating: bundle("WebSharper.UI.Templating.Tests"),
+  csharp: bundle("WebSharper.UI.CSharp.Tests"),
 };
 
 const slash = p => p.split("\\").join("/");
@@ -47,7 +52,9 @@ function check(name, { config, root }) {
   const host = { ...ts.sys, onUnRecoverableConfigFileDiagnostic: d => { throw new Error(message(d)); } };
   const parsed = ts.getParsedCommandLineOfConfigFile(config, {}, host);
   if (parsed.errors.length) throw new Error(parsed.errors.map(message).join("\n"));
-  const files = parsed.fileNames;
+  // the bundle projects share one tsconfig: each is checked on its own, as a bundle is one module with its own globals
+  const files = parsed.fileNames.filter(f => !relative(root, f).startsWith(".."));
+  if (!files.length) throw new Error(`no .ts files in ${root}: is WebSharperTypeScriptOutput on?`);
   const program = ts.createProgram(files, parsed.options);
   const perFile = {};
   const errors = [];

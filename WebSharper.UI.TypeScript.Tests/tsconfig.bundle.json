@@ -1,0 +1,10 @@
+// The .ts bundles of the Bundle tests, each checked on its own by check.mjs.
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "../WebSharper.UI.Tests/wwwroot/Content/**/*.ts",
+    "../WebSharper.UI.Templating.Tests/wwwroot/Content/**/*.ts",
+    "../WebSharper.UI.CSharp.Tests/wwwroot/Content/**/*.ts"
+  ],
+  "exclude": [ "**/Source/**" ]
+}
