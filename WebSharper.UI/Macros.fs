@@ -264,9 +264,15 @@ module Macros =
             | (KeyValue(Key v1, (id1, targ1)) :: KeyValue(Key v2, (id2, targ2)) :: rest) as n ->
                 // View.Map2 (fun x1 x2 ...xn -> body) v1 v2 <*> v3 <*> ...vn
                 let lambda = (n, body) ||> List.foldBack (fun (KeyValue(_, (id, _))) body -> Lambda([id], None, body))
-                let cnst = Call(None, viewModule, map2FnOf targ1 targ2 t, [lambda; v1; v2])
-                (cnst, rest) ||> List.fold (fun e (KeyValue(Key v, (_, targ))) ->
-                    Call(None, viewModule, applyFnOf targ targ (* ??? *), [e; v]))
+                // the type of the curried body after applying it to some of the arguments
+                let resultOf rest = (rest, t) ||> List.foldBack (fun (KeyValue(_, (_, targ))) r -> targ ^-> r)
+                let cnst = Call(None, viewModule, map2FnOf targ1 targ2 (resultOf rest), [lambda; v1; v2])
+                let rec applyRest e rest =
+                    match rest with
+                    | [] -> e
+                    | KeyValue(Key v, (_, targ)) :: rest ->
+                        applyRest (Call(None, viewModule, applyFnOf targ (resultOf rest), [e; v])) rest
+                applyRest cnst rest
                 |> Kind.View
 
     let getBound (call: MacroCall) e =

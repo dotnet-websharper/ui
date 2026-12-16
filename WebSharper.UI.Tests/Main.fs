@@ -665,7 +665,7 @@ module Main =
     let trigger (el: Dom.Element) (eventName: string) =
         Dom.Event(eventName, New []) |> el.DispatchEvent |> ignore
 
-    [<Inline "$el.click()">]
+    [<Inline "($el as HTMLElement).click()">]
     let click (el: Dom.Element) = X<unit>
 
     [<Inline "$el.matches($selector)">]
