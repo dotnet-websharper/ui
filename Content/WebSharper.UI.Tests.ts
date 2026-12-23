@@ -360,6 +360,7 @@ function Equals_1<T0>(a:T0, b:T0):boolean {
       else if("Equals"in(b as any))return false;
       else if((a as any)instanceof Array&&(b as any)instanceof Array)return arrayEquals_1(((a as any)as (any)[]), ((b as any)as (any)[]));
       else if((a as any)instanceof Date&&(b as any)instanceof Date)return dateEquals_1<T0, T0>(a, b);
+      else if(typeof((a as any)).comparedTo=="function"&&typeof((b as any)).comparedTo=="function")return((a as any)).comparedTo((b as any))===0;
       else {
         let k;
         let eqR:boolean=true;
@@ -399,7 +400,7 @@ function dateEquals_1<T0, T1>(a:T0, b:T1):boolean {
 }
 function Hash_1<T0>(o:T0):number {
   const m:any=typeof(o as any);
-  return m=="function"?0:m=="boolean"?((o as any)as boolean)?1:0:m=="number"?((o as any)as number):m=="string"?hashString_1(((o as any)as string)):m=="object"?o==null?0:(o as any)instanceof Array?hashArray_1(((o as any)as (any)[])):hashObject_1((o as any)):m=="bigint"?hashString_1(toStr_1(o)):m=="symbol"?hashString_1(((o as any)).description):0;
+  return m=="function"?0:m=="boolean"?((o as any)as boolean)?1:0:m=="number"?((o as any)as number):m=="string"?hashString_1(((o as any)as string)):m=="object"?o==null?0:(o as any)instanceof Array?hashArray_1(((o as any)as (any)[])):typeof((o as any)).comparedTo=="function"?hashString_1(toStr_1(o)):hashObject_1((o as any)):m=="bigint"?hashString_1(toStr_1(o)):m=="symbol"?hashString_1(((o as any)).description):0;
 }
 function Compare_1<T0>(a:T0, b:T0):number {
   if(a===b)return 0;
@@ -417,6 +418,7 @@ function Compare_1<T0>(a:T0, b:T0):number {
         else if("CompareTo0"in(a as any))return(((((a as any)as (IComparable_1 | number | string | boolean | bigint | Date))as any)as IComparable_1)).CompareTo0((b as any));
         else if((a as any)instanceof Array&&(b as any)instanceof Array)return compareArrays_1(((a as any)as (any)[]), ((b as any)as (any)[]));
         else if((a as any)instanceof Date&&(b as any)instanceof Date)return compareDates_1((a as any), (b as any));
+        else if(typeof((a as any)).comparedTo=="function"&&typeof((b as any)).comparedTo=="function")return((a as any)).comparedTo((b as any));
         else {
           let k;
           let cmp:number=0;
