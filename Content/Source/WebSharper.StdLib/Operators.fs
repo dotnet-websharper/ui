@@ -61,7 +61,7 @@ let ( * ) (a: 'T1) (b: 'T2) = X<'T3>
 [<Macro(typeof<M.Arith>)>]
 let ( ** ) (a: 'T1) (b: 'T2) = X<'T1>
 
-[<Inline "Math.pow($a, $p)">]
+[<Macro(typeof<M.PowInteger>)>]
 let PowInteger (a: 'T, p: int) = X<'T>
 
 [<Macro(typeof<M.Arith>)>]
@@ -290,6 +290,8 @@ let InvalidOp (msg: string) : 'T = raise (System.InvalidOperationException(msg))
 
 let InvalidArg (arg: string) (msg: string) : 'T = raise (System.ArgumentException(msg, arg))
 
+let NullArg (arg: string) : 'T = raise (System.ArgumentNullException(arg))
+
 [<Inline>]
 let Lock (o: 'TLock) (act: unit -> 'T) = act()
 
@@ -379,7 +381,7 @@ let Not (x: bool) = X<bool>
 [<Inline "throw $e">]
 let Raise (e: exn) = X<'T>
 
-[<Inline "[$x]">]
+[<Inline "[$x] as [T]">]
 let Ref (x: 'T) = X<ref<'T>>
 
 /// `round` rounds halfway values to even, as in .NET (`round 2.5 = 2.0`); decimals use their own Round.
@@ -433,7 +435,7 @@ let Tanh (x: 'T) = X<'T>
 let inline Truncate<'T> (x: 'T) =
     if x <. 0 then Ceiling x else Floor x
 
-[<Inline "$x">]
+[<Inline "$x as any as T">]
 let Unbox (x: obj) = X<'T>
 
 [<Inline "$x == null">]

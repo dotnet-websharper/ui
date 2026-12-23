@@ -3,7 +3,7 @@ export function Create(ctor, copyFrom) {
 }
 
 export function Clone(obj) {
-  return Object.assign(Object.create(Object.getPrototypeOf(obj)), obj);
+  return obj && Object.assign(Object.create(Object.getPrototypeOf(obj)), obj);
 }
 
 const forceSymbol = Symbol("force")
@@ -66,8 +66,12 @@ export function GetOptional(value) {
   return (value === void 0) ? null : { $: 1, $0: value };
 }
 
+export function GetValueOptional(value) {
+  return (value === void 0) ? { $: 0 } : { $: 1, $0: value };
+}
+
 export function SetOptional(obj, field, value) {
-  if (value) {
+  if (value && value.$) {
     obj[field] = value.$0;
   } else {
     delete obj[field];

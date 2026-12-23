@@ -65,7 +65,7 @@ let PadRight (s: string) (n: int) =
 let Remove (x: string) (ix: int) (ct: int) = X<string>
 
 [<Direct "$string.replace($search,$replace)">]
-let ReplaceOnce string search replace = X<string>
+let ReplaceOnce (string: string) (search: obj) (replace: obj) = X<string>
 
 let Replace (subject: string) (search: string) (replace: string) =
     let rec replaceLoop (subj: string) =
@@ -224,6 +224,14 @@ let SFormat (format: string) (args: obj[]) =
                 else r
             else r
     ))
+
+// string.GetEnumerator gives the string enumerator of the runtime, cast to this type
+[<Proxy(typeof<System.CharEnumerator>)>]
+[<Stub>]
+type private CharEnumeratorProxy [<JavaScript(false)>] () =
+    member this.Current with get() = X<char>
+    member this.MoveNext() = X<bool>
+    member this.Dispose() = ()
 
 [<Proxy(typeof<string>)>]
 [<Type "string">]
