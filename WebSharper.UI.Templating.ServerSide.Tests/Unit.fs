@@ -153,10 +153,11 @@ let Vars = TestCategory "Server-bound vars" {
         let set = getElt "svt-set"
         set?value <- "changed"
         trigger set "input"
-        // the text holes are updated asynchronously
+        // the text holes are updated asynchronously, in an animation frame that can come later than the 50 ms
         equalAsync
             (async {
                 do! Async.Sleep 50
+                do! Async.FromContinuations (fun (ok, _, _) -> JS.RequestAnimationFrame (fun _ -> ok ()) |> ignore)
                 return (getElt "svt-out").TextContent
             })
             "t|typed|1.5|True|a|y|changed"
