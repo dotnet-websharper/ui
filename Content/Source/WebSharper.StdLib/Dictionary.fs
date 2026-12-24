@@ -37,15 +37,24 @@ module internal DictionaryUtil =
     let alreadyAdded () =
         raise (System.ArgumentException("An item with the same key has already been added."))
 
-    let equals (c: IEqualityComparer<'T>) =
-        FuncWithArgs(fun (x, y) -> c.Equals(x, y))
-
     [<Inline>]
     let genEquals<'T when 'T : equality> () = 
         FuncWithArgs(fun (x :'T, y) -> x = y)
 
-    let getHashCode (c: IEqualityComparer<'T>) x =
-        c.GetHashCode x
+    /// The equality of a comparer, null is the default comparer
+    let equals (c: IEqualityComparer<'T>) =
+        if isNull c then genEquals<'T>() else FuncWithArgs(fun (x, y) -> c.Equals(x, y))
+
+    /// The hash function of a comparer, null is the default comparer
+    let getHashCode (c: IEqualityComparer<'T>) : 'T -> int =
+        if isNull c then hash else fun x -> c.GetHashCode x
+
+    /// ICollection<KeyValuePair<'K, 'V>>.Contains of a dictionary
+    [<JavaScript(JavaScriptOptions.DefaultToUndefined)>]
+    let containsPair (d: IReadOnlyDictionary<'K, 'V>) (p: KeyValuePair<'K, 'V>) =
+        match d.TryGetValue(p.Key) with
+        | true, v -> Unchecked.equals v p.Value
+        | _ -> false
 
     // Buckets by hash code in a JS Map: a Map enumerates in insertion order (a sparse array or object would
     // enumerate integer keys in ascending order), so a dictionary or set enumerates in insertion order like .NET.
@@ -205,6 +214,7 @@ type private DictionaryEnumeratorProxy<'K,'V> [<JavaScript(false)>] () =
 [<Proxy(typeof<D<_,_>>)>]
 type internal Dictionary<'K,'V when 'K : equality>
 
+    [<Name "Init">]
     private (init   : seq<KVP<'K,'V>>,
              equals : FuncWithArgs<'K * 'K, bool>,
              hash   : 'K -> int) =
@@ -231,7 +241,8 @@ type internal Dictionary<'K,'V when 'K : equality>
             else
                 match d.Self |> Array.tryFindIndex (fun (KeyValue(dk, _)) -> equals.Call(dk, k)) with
                 | Some i ->
-                    d.[i] <- KVP(k, v) 
+                    // the key object stays, like in .NET
+                    d.[i] <- KVP(d.[i].Key, v) 
                 | None ->
                     count <- count + 1
                     d.Push(KVP(k, v)) |> ignore
@@ -262,28 +273,39 @@ type internal Dictionary<'K,'V when 'K : equality>
                 else
                     false
 
+        // a duplicate key is an error, like in .NET
         do for x in init do
-            set x.Key x.Value
+            add x.Key x.Value
 
         new () = new Dictionary<'K,'V>([||], genEquals<'K>(), hash)
 
+        [<Name "FromEnumerable">]
+        new (collection: seq<KVP<'K,'V>>) =
+            new Dictionary<'K,'V>(collection, genEquals<'K>(), hash)
+
+        [<Name "WithComparer">]
+        new (collection: seq<KVP<'K,'V>>, comparer: IEqualityComparer<'K>) =
+            new Dictionary<'K,'V>(collection, equals comparer, getHashCode comparer)
+
+        // the other overloads only forward, the capacity is not used
+        [<Inline>]
         new (capacity: int) = new Dictionary<'K,'V>()
 
+        [<Inline>]
         new (comparer: IEqualityComparer<'K>) =
-            new Dictionary<'K,'V>([||], equals comparer, getHashCode comparer)
+            new Dictionary<'K,'V>(([||] : KVP<'K,'V>[]) :> seq<_>, comparer)
 
+        [<Inline>]
         new (capacity: int, comparer: IEqualityComparer<'K>) =
-            new Dictionary<'K,'V>(comparer)
+            new Dictionary<'K,'V>(([||] : KVP<'K,'V>[]) :> seq<_>, comparer)
 
+        [<Inline>]
         new (dictionary: IDictionary<'K,'V>) =
-            new Dictionary<'K,'V>(dictionary, genEquals<'K>(), hash)
+            new Dictionary<'K,'V>(dictionary :> seq<KVP<'K,'V>>)
 
+        [<Inline>]
         new (dictionary: IDictionary<'K,'V>, comparer: IEqualityComparer<'K>) =
-            new Dictionary<'K,'V>(
-                dictionary,
-                equals comparer,
-                getHashCode comparer
-            )
+            new Dictionary<'K,'V>(dictionary :> seq<KVP<'K,'V>>, comparer)
 
         [<Name "DAdd">]
         member this.Add(k: 'K, v: 'V) =
@@ -338,19 +360,10 @@ type internal Dictionary<'K,'V when 'K : equality>
             member this.Add(p) = this.Add(p.Key, p.Value)
             [<JavaScript(false)>]
             member this.Clear() = ()
-            [<JavaScript(JavaScriptOptions.DefaultToUndefined)>]
-            member this.Contains(p) =
-                match this.TryGetValue(p.Key) with
-                | true, v when Unchecked.equals v p.Value -> true
-                | _ -> false
+            member this.Contains(p) = containsPair (As<D<'K,'V>> this) p
             member this.CopyTo(arr: KeyValuePair<'K,'V>[], index: int) =
                 (Seq.toArray this).CopyTo(arr, index)
-            [<JavaScript(JavaScriptOptions.DefaultToUndefined)>]
-            member this.Remove(p) =
-                match this.TryGetValue(p.Key) with
-                | true, v when Unchecked.equals v p.Value ->
-                    this.Remove p.Key
-                | _ -> false
+            member this.Remove(p) = containsPair (As<D<'K,'V>> this) p && this.Remove p.Key
 
         interface ICollection with
             [<JavaScript(false)>]
@@ -454,17 +467,14 @@ type internal Dictionary<'K,'V when 'K : equality>
 [<Proxy "System.Collections.Generic.CollectionExtensions, netstandard">]
 type internal CollectionExtensionsProxy =
 
-    [<Inline>]
     static member GetValueOrDefault<'K, 'V>(dictionary: IReadOnlyDictionary<'K, 'V>, key: 'K, defaultValue: 'V) : 'V =
-        match dictionary.TryGetValue key with
-        | true, v -> v
-        | _ -> defaultValue
+        // the default value of 'V is not known here, so the variable starts as `defaultValue`
+        let mutable res = defaultValue
+        if dictionary.TryGetValue(key, &res) then res else defaultValue
 
     [<Inline>]
     static member GetValueOrDefault<'K, 'V>(dictionary: IReadOnlyDictionary<'K, 'V>, key: 'K) : 'V =
-        match dictionary.TryGetValue key with
-        | true, v -> v
-        | _ -> As<'V> null
+        CollectionExtensionsProxy.GetValueOrDefault(dictionary, key, WebSharper.Utils.defaultOrNull<'V>())
 
     static member TryAdd<'K, 'V>(dictionary: IDictionary<'K, 'V>, key: 'K, value: 'V) : bool =
         if dictionary.ContainsKey key then false

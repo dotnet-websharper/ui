@@ -26,62 +26,56 @@ open WebSharper.JavaScript
 
 module M = WebSharper.Core.Macros
 
-let Compare (x: string) (y: string) = compare x y
-
 let CopyTo (s: string) (o: int) (d: char []) (off: int) (ct: int) =
     Array.blit (s.ToCharArray()) o d off ct
 
 [<Direct "$x.substring($x.length - $s.length) == $s">]
 let EndsWith (x: string) (s: string) = X<bool>
 
-[<Direct "$s.indexOf($c,$i)">]
+[<Inline "$s.indexOf($c, $i)">]
 let IndexOf (s: string) (c: char) (i: int) = X<int>
 
-[<Direct "$x.substring(0,$index-1)+$s+$x.substring($index)">]
-let Insert (x: string) (index: int) (s: string) = X<string>
-
+// not inlined as `!$x`: the type check of the TypeScript output rejects it for a constant argument
 [<Direct "$x == null || $x == ''">]
 let IsNullOrEmpty (x: string) = X<bool>
 
 [<Direct """$x == null || /^\s*$/.test($x)""">]
 let IsNullOrWhiteSpace (x: string) = X<bool>
 
-[<Direct "$s.lastIndexOf($c,$i)">]
+[<Inline "$s.lastIndexOf($c, $i)">]
 let LastIndexOf (s: string) (c: char) (i: int) = X<int>
 
-[<Direct "$n>$s.length?Array($n-$s.length+1).join($c)+$s:$s">]
+[<Inline "$s.padStart($n, $c)">]
 let PadLeftWith (s: string) (n: int) (c: char) = X<string>
 
+[<Inline>]
 let PadLeft (s: string) (n: int) =
     PadLeftWith s n ' '
 
-[<Direct "$n>$s.length?$s+Array($n-$s.length+1).join($c):$s">]
+[<Inline "$s.padEnd($n, $c)">]
 let PadRightWith (s: string) (n: int) (c: char) = X<string>
 
+[<Inline>]
 let PadRight (s: string) (n: int) =
     PadRightWith s n ' '
 
 [<Direct "$x.substring(0,$ix) + $x.substring($ix+$ct)">]
 let Remove (x: string) (ix: int) (ct: int) = X<string>
 
-[<Direct "$string.replace($search,$replace)">]
-let ReplaceOnce (string: string) (search: obj) (replace: obj) = X<string>
+// not the `replace` or `replaceAll` of JavaScript, where `$` has a special meaning in the new value
+[<Inline "$string.split($search).join($replace)">]
+let ReplaceAll (string: string) (search: string) (replace: string) = X<string>
 
 let Replace (subject: string) (search: string) (replace: string) =
-    let rec replaceLoop (subj: string) =
-        let index = subj.IndexOf(search)
-        if index <> -1 then
-            let replaced = ReplaceOnce subj search replace
-            let nextStartIndex = index + replace.Length
-            (replaced.Substring(0, index + replace.Length)) +
-                (replaceLoop (replaced.Substring(nextStartIndex)))
-        else subj
-    replaceLoop subject
+    if isNull search then raise (System.ArgumentNullException("oldValue"))
+    if search = "" then raise (System.ArgumentException("The value cannot be an empty string.", "oldValue"))
+    ReplaceAll subject search (if isNull replace then "" else replace)
 
+[<Inline>]
 let ReplaceChar (s: string) (oldC: char) (newC: char) =
-    Replace s (string oldC) (string newC)
+    ReplaceAll s (string oldC) (string newC)
 
-[<Direct "$s.substr($ix,$ct)">]
+[<Inline "$s.slice($ix, $ix + $ct)">]
 let Substring (s: string) (ix: int) (ct: int) = X<string>
 
 /// String.Substring(startIndex, length): out of range arguments throw, like .NET
@@ -92,15 +86,17 @@ let SubstringChecked (s: string) (ix: int) (ct: int) =
 [<Direct "$t.substring(0,$s.length) == $s">]
 let StartsWith (t: string) (s: string) = X<bool>
 
-let ToCharArray (s: string) = Array.init s.Length (fun x -> s.[x])
+[<Inline "$s.split('')">]
+let ToCharArray (s: string) = X<char[]>
 
+[<Inline>]
 let ToCharArrayRange (s: string) (startIndex: int) (length: int) =
-    Array.init length (fun i -> s.[startIndex + i])
+    ToCharArray (SubstringChecked s startIndex length)
 
-[<Direct @"$s.replace(/^\s+/,'').replace(/\s+$/,'')">]
+[<Inline "$s.trim()">]
 let Trim (s: string) = X<string>
 
-[<Direct @"$s.replace(/^\s+/,'')">]
+[<Inline "$s.trimStart()">]
 let TrimStartWS (s: string) = X<string>
 
 let TrimStart (s: string) (t: char[]) =
@@ -116,7 +112,7 @@ let TrimStart (s: string) (t: char[]) =
             else go <- false
         s.Substring(i)
 
-[<Direct @"$s.replace(/\s+$/,'')">]
+[<Inline "$s.trimEnd()">]
 let TrimEndWS (s: string) = X<string>
 
 let TrimEnd (s: string) (t: char[]) =
@@ -132,10 +128,10 @@ let TrimEnd (s: string) (t: char[]) =
             else go <- false
         s.Substring(0, i + 1)
 
-[<Direct "$values.join($sep)">]
+[<Inline "$values.join($sep)">]
 let Join (sep: string) (values: string []) = X<string>
 
-[<Direct "$str.split($pat)">]
+[<Inline "$str.split($pat)">]
 let SplitWith (str: string) (pat: obj) = X<string[]>
 
 [<Inline "new RegExp($pat)">]
@@ -154,11 +150,16 @@ let Split (s: string) (pat: obj) (opts: System.StringSplitOptions) =
         res
 
 let SplitChars (s: string) (sep: char[]) (opts: System.StringSplitOptions) =
-    let re = "[" + RegexEscape (new System.String(sep)) + "]"
+    let re = if isNull sep || Array.isEmpty sep then @"\s" else "[" + RegexEscape (new System.String(sep)) + "]"
     Split s (MakeRegexp re) opts
 
+/// No separators means white space, but empty strings among the separators are ignored
 let SplitStrings (s: string) (sep: string[]) (opts: System.StringSplitOptions) =
-    let re = String.concat "|" (Array.map RegexEscape sep)
+    let re =
+        if isNull sep || Array.isEmpty sep then @"\s" else
+        match sep |> Array.filter (fun s -> not (IsNullOrEmpty s)) with
+        | [||] -> "(?!)" // matches nothing
+        | sep -> String.concat "|" (Array.map RegexEscape sep)
     Split s (MakeRegexp re) opts
 
 /// StringComparison values with an odd number ignore case (CurrentCultureIgnoreCase = 1, InvariantCultureIgnoreCase = 3,
@@ -425,6 +426,23 @@ type private StringProxy =
     static member Join(sep: string, [<System.ParamArray>] values: string[]) =
         Join sep values
 
+    [<Inline>]
+    static member Join<'T>(sep: char, values: seq<'T>) = System.String.Join(string sep, values)
+
+    [<Inline>]
+    static member Join(sep: char, [<System.ParamArray>] values: obj[]) = System.String.Join(string sep, values)
+
+    [<Inline>]
+    static member Join(sep: char, [<System.ParamArray>] values: ReadOnlySpanProxy<obj>) =
+        System.String.Join(string sep, As<obj[]> values)
+
+    [<Inline>]
+    static member Join(sep: char, [<System.ParamArray>] values: ReadOnlySpanProxy<string>) =
+        Join (string sep) (As<string[]> values)
+
+    [<Inline>]
+    static member Join(sep: char, [<System.ParamArray>] values: string[]) = Join (string sep) values
+
     [<Inline "$this.lastIndexOf($s)">]
     member this.LastIndexOf(s: string) = X<int>
 
@@ -477,6 +495,10 @@ type private StringProxy =
     [<Inline>]
     member this.Split([<System.ParamArray>] sep: char[]) =
         SplitChars (As this) sep  System.StringSplitOptions.None
+
+    [<Inline>]
+    member this.Split([<System.ParamArray>] sep: ReadOnlySpanProxy<char>) =
+        SplitChars (As this) (As<char[]> sep) System.StringSplitOptions.None
 
     [<Inline>]
     member this.Split(sep: char[], opts: System.StringSplitOptions) =
@@ -540,7 +562,7 @@ type private StringProxy =
     member this.Trim(t: char[]) = TrimEnd (TrimStart (As this) t) t
 
     [<Inline>]
-    member this.TrimStart() = TrimStart (As this) null
+    member this.TrimStart() = TrimStartWS (As this)
 
     [<Inline>]
     member this.TrimStart(t: char) = TrimStart (As this) [| t |]
@@ -549,7 +571,7 @@ type private StringProxy =
     member this.TrimStart(t: char[]) = TrimStart (As this) t
 
     [<Inline>]
-    member this.TrimEnd() = TrimEnd (As this) null
+    member this.TrimEnd() = TrimEndWS (As this)
 
     [<Inline>]
     member this.TrimEnd(t: char) = TrimEnd (As this) [| t |]

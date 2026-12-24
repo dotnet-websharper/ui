@@ -26,11 +26,6 @@ open System.Collections.Generic
 open WebSharper
 open WebSharper.JavaScript
 
-[<AutoOpen>]
-module private HashSetUtil =
-    [<Direct "var r=[]; for(var k in $o) { r.push.apply(r, $o[k]) }; return r">]
-    let concat (o: Array<Array<'T>>) = X<Array<'T>>
-    
 open DictionaryUtil
 
 // not really used, an array enumerator is cast to this type instead
@@ -47,6 +42,7 @@ type private HashSetEnumeratorProxy<'T> [<JavaScript(false)>] () =
 [<Name "HashSet">]
 type internal HashSetProxy<'T when 'T : equality>
 
+    [<Name "Init">]
     private (init   : seq<'T>,
              equals : FuncWithArgs<'T * 'T, bool>,
              hash   : 'T -> int) =
@@ -92,15 +88,26 @@ type internal HashSetProxy<'T when 'T : equality>
 
         do for x in init do add x |> ignore
 
-        new () = HashSetProxy<'T>(Seq.empty, genEquals<'T>(), hash)
+        new () = HashSetProxy<'T>([||], genEquals<'T>(), hash)
 
+        [<Name "FromEnumerable">]
         new (init: seq<'T>) = new HashSetProxy<'T>(init, genEquals<'T>(), hash)
 
-        new (comparer: IEqualityComparer<'T>) =
-            new HashSetProxy<'T>(Seq.empty, equals comparer, getHashCode comparer)
-
+        [<Name "WithComparer">]
         new (init: seq<'T>, comparer: IEqualityComparer<'T>) =
             new HashSetProxy<'T>(init, equals comparer, getHashCode comparer)
+
+        [<Inline>]
+        new (comparer: IEqualityComparer<'T>) =
+            new HashSetProxy<'T>(([||] : 'T[]) :> seq<'T>, comparer)
+
+        // the capacity is not used
+        [<Inline>]
+        new (capacity: int) = new HashSetProxy<'T>()
+
+        [<Inline>]
+        new (capacity: int, comparer: IEqualityComparer<'T>) =
+            new HashSetProxy<'T>(([||] : 'T[]) :> seq<'T>, comparer)
 
         [<Name "SAdd">]
         member this.Add(item: 'T) = add item
@@ -122,8 +129,8 @@ type internal HashSetProxy<'T when 'T : equality>
         [<Inline>]
         member x.CopyTo(arr: 'T[]) = x.CopyTo(arr, 0)
 
+        [<Name "CopyCountTo">]
         member x.CopyTo(arr: 'T[], index: int, count: int) =
-            let mutable i = 0
             let all = allItems data 
             for i = 0 to count - 1 do 
                 arr.[i + index] <- all.[i]
@@ -158,17 +165,19 @@ type internal HashSetProxy<'T when 'T : equality>
                 if other.Contains(item) |> not then
                     x.Remove(item) |> ignore
 
+        member private x.IsWithin(other: HashSetProxy<'T>) =
+            As<_[]>(allItems data) |> Array.forall other.Contains
+
         member x.IsProperSubsetOf(xs: seq<'T>) =
-            let other = xs |> Array.ofSeq
-            count < other.Length && x.IsSubsetOf(other)
+            let other = HashSetProxy(xs, equals, hash)
+            count < other.Count && x.IsWithin other
 
         member x.IsProperSupersetOf(xs: seq<'T>) =
-            let other = xs |> Array.ofSeq
-            count > other.Length && x.IsSupersetOf(other)
+            let other = HashSetProxy(xs, equals, hash)
+            count > other.Count && other.IsWithin x
 
         member x.IsSubsetOf(xs: seq<'T>) =
-            let other = HashSetProxy(xs, equals, hash)
-            As<_[]>(allItems data) |> Array.forall other.Contains
+            x.IsWithin(HashSetProxy(xs, equals, hash))
 
         member x.IsSupersetOf(xs: seq<'T>) =
             xs |> Seq.forall x.Contains
@@ -198,13 +207,11 @@ type internal HashSetProxy<'T when 'T : equality>
 
         member x.SetEquals(xs: seq<'T>) =
             let other = HashSetProxy(xs, equals, hash)
-            x.Count = other.Count && x.IsSupersetOf(other)
+            x.Count = other.Count && other.IsWithin x
 
         member x.SymmetricExceptWith(xs: seq<'T>) =
-            for item in xs do
-                if x.Contains item then
-                    x.Remove(item) |> ignore
-                else
+            for item in HashSetProxy(xs, equals, hash) do
+                if not (x.Remove item) then
                     x.Add(item) |> ignore
 
         member x.UnionWith(xs: seq<'T>) =

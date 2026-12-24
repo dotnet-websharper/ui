@@ -57,17 +57,17 @@ function themeLabel(){
 }
 function greetingDemo(){
   const name=_c_1.Create_1("WebSharper");
-  const trimmed=Map_1((n) => Trim(n), name.View);
+  const trimmed=Map_1((n) => n.trim(), name.View);
   const greeting=Map_1((n) => n==""?"Hello, stranger!":"Hello, "+n+"!", trimmed);
   return Doc.Element("div", [Class("demo")], [formField("Your name", Doc.Input([Attr.Create("class", "input"), Attr.Create("placeholder", "Type a name\u2026")], name)), Doc.Element("div", [Class("actions")], [Doc.Element("button", [Class("btn"), Handler("click", () =>() => name.Set("WebSharper"))], [Doc.TextNode("Reset")]), Doc.Element("button", [Class("btn btn-primary"), Handler("click", () =>() => name.Set("Reactive F#"))], [Doc.TextNode("Use an example")])]), Doc.Element("p", [Class("greeting"), DynamicClassPred("is-empty", Map_1((n) => n=="", trimmed))], [Doc.TextView(greeting)]), Doc.Element("span", [Class("pill")], [Doc.TextView(Map_1((n) => String(n.length)+" characters", name.View))])]);
 }
 function dataflowDemo(){
   const first=_c_1.Create_1("Ada");
   const last=_c_1.Create_1("Lovelace");
-  const fullName=Map2((_1, _2) => Trim(Trim(_1)+" "+Trim(_2)), first.View, last.View);
-  const complete=Map2((_1, _2) => Trim(_1)!=""&&Trim(_2)!="", first.View, last.View);
+  const fullName=Map2((_1, _2) =>(_1.trim()+" "+_2.trim()).trim(), first.View, last.View);
+  const complete=Map2((_1, _2) => _1.trim()!=""&&_2.trim()!="", first.View, last.View);
   const initials=Map2((_1, _2) => {
-    const initial=(s) => Trim(s)==""?"?":SubstringChecked(Trim(s), 0, 1).toUpperCase();
+    const initial=(s) => s.trim()==""?"?":SubstringChecked(s.trim(), 0, 1).toUpperCase();
     return initial(_1)+initial(_2);
   }, first.View, last.View);
   return Doc.Element("div", [Class("demo")], [Doc.Element("div", [Class("form-grid")], [formField("First name", Doc.Input([Attr.Create("class", "input")], first)), formField("Last name", Doc.Input([Attr.Create("class", "input")], last))]), Doc.Element("div", [Class("profile-card"), DynamicClassPred("is-complete", complete)], [Doc.Element("div", [Class("avatar")], [Doc.TextView(initials)]), Doc.Element("div", [Class("profile-text")], [Doc.Element("strong", [], [Doc.TextView(fullName)]), Doc.Element("p", [Class("hint")], [Doc.TextView(Map_1((ok) => ok?"Both fields are filled in \u2014 ready to submit.":"Fill in both fields to complete the profile.", complete))])])])]);
@@ -76,7 +76,7 @@ function listDemo(){
   const tasks=Create((t) => t.Name, ofArray([New("Reactive dataflow", _c_1.Create_1(true)), New("Keyed list rendering", _c_1.Create_1(false)), New("Type-safe DOM", _c_1.Create_1(false))]));
   const newTask=_c_1.Create_1("");
   const addTask=() => {
-    const name=Trim(newTask.Get());
+    const name=newTask.Get().trim();
     if(name!=""&&!tasks.ContainsKey(name)){
       tasks.Append(New(name, _c_1.Create_1(false)));
       newTask.Set("");
@@ -108,7 +108,7 @@ function formDemo(){
   const subscribe=_c_1.Lens(settings, (s) => s.Subscribe, (_1, _2) => New_1(_1.Profile, _1.Accent, _1.Volume, _2));
   const accentView=accent.View;
   const settingsView=settings.View;
-  return Doc.Element("div", [Class("demo")], [Doc.Element("div", [Class("form-grid")], [formField("Display name", Doc.Input([Attr.Create("class", "input")], displayName)), formField("Accent", Doc.ColorInput([Attr.Create("class", "input color-input")], accent)), formField("Password", Doc.PasswordBox([Attr.Create("class", "input")], password)), formField("Sign-up date", Doc.DateInput([Attr.Create("class", "input")], date)), formField("Volume", Doc.Element("div", [Class("range-row")], [Doc.RangeInput([Class("range")], volume), Doc.Element("span", [Class("pill")], [Doc.TextView(Map_1((v) => String(v)+"%", volume.View))])])), formField("Plan", Doc.Select([Attr.Create("class", "input")], planText, ofArray([Free, Pro, Team]), plan)), formField("Notifications", Doc.Element("label", [Class("check")], [Doc.CheckBox([], subscribe), Doc.TextNode("Email me about updates")])), formField("Attachments", Doc.Element("div", [Class("range-row")], [Doc.FileInput([Class("file-input")], files), Doc.Element("span", [Class("pill")], [Doc.TextView(Map_1((fs) => String(length_1(fs))+" file(s)", files.View))])]))]), Doc.Element("div", [Class("preview-card"), DynamicStyle("border-color", accentView), DynamicStyle("background", Map_1((c) => c+"18", accentView))], [Doc.Element("span", [Class("preview-accent"), DynamicStyle("background", accentView)], []), Doc.Element("div", [], [Doc.Element("strong", [], [Doc.TextView(Map_1((s) => Trim(s.Profile.DisplayName)==""?"Unnamed profile":s.Profile.DisplayName, settingsView))]), Doc.Element("p", [Class("hint")], [Doc.TextView(Map2((_1, _2) => toSafe(planText(_2))+" plan · volume "+String(_1.Volume)+"% · "+toSafe(_1.Subscribe?"notifications on":"notifications off"), settingsView, plan.View))]), Doc.Element("p", [Class("hint")], [Doc.TextView(Map2((_1, _2) => _1.length===0?"No password set.":String(_1.length)+"-character password · date "+toSafe(_2), password.View, date.View))])])])]);
+  return Doc.Element("div", [Class("demo")], [Doc.Element("div", [Class("form-grid")], [formField("Display name", Doc.Input([Attr.Create("class", "input")], displayName)), formField("Accent", Doc.ColorInput([Attr.Create("class", "input color-input")], accent)), formField("Password", Doc.PasswordBox([Attr.Create("class", "input")], password)), formField("Sign-up date", Doc.DateInput([Attr.Create("class", "input")], date)), formField("Volume", Doc.Element("div", [Class("range-row")], [Doc.RangeInput([Class("range")], volume), Doc.Element("span", [Class("pill")], [Doc.TextView(Map_1((v) => String(v)+"%", volume.View))])])), formField("Plan", Doc.Select([Attr.Create("class", "input")], planText, ofArray([Free, Pro, Team]), plan)), formField("Notifications", Doc.Element("label", [Class("check")], [Doc.CheckBox([], subscribe), Doc.TextNode("Email me about updates")])), formField("Attachments", Doc.Element("div", [Class("range-row")], [Doc.FileInput([Class("file-input")], files), Doc.Element("span", [Class("pill")], [Doc.TextView(Map_1((fs) => String(fs.length)+" file(s)", files.View))])]))]), Doc.Element("div", [Class("preview-card"), DynamicStyle("border-color", accentView), DynamicStyle("background", Map_1((c) => c+"18", accentView))], [Doc.Element("span", [Class("preview-accent"), DynamicStyle("background", accentView)], []), Doc.Element("div", [], [Doc.Element("strong", [], [Doc.TextView(Map_1((s) => s.Profile.DisplayName.trim()==""?"Unnamed profile":s.Profile.DisplayName, settingsView))]), Doc.Element("p", [Class("hint")], [Doc.TextView(Map2((_1, _2) => toSafe(planText(_2))+" plan · volume "+String(_1.Volume)+"% · "+toSafe(_1.Subscribe?"notifications on":"notifications off"), settingsView, plan.View))]), Doc.Element("p", [Class("hint")], [Doc.TextView(Map2((_1, _2) => _1.length===0?"No password set.":String(_1.length)+"-character password · date "+toSafe(_2), password.View, date.View))])])])]);
 }
 function popoverDemo(){
   return Doc.Element("div", [Class("demo")], [Doc.Element("button", [Class("btn btn-primary"), Attr.Create("popovertarget", "demo-popover-panel"), Attr.Create("popovertargetaction", "toggle")], [Doc.TextNode("Toggle popover")]), Doc.Element("div", [Attr.Create("id", "demo-popover-panel"), Attr.Create("popover", "auto"), Class("popover-card")], [Doc.Element("h3", [], [Doc.TextNode("Native popovers")]), Doc.Element("p", [], [Doc.TextNode("A top-layer element toggled declaratively with "), Doc.Element("code", [], [Doc.TextNode("popovertarget")]), Doc.TextNode(".")])]), Doc.Element("p", [Class("hint")], [Doc.TextNode("Click the button to open the panel; click outside it (or press Escape) to dismiss.")])]);
@@ -161,18 +161,11 @@ function planText(p){
   return p.$==1?"Pro":p.$==2?"Team":"Free";
 }
 function afterUpdate(f){
-  const f_1=() => {
-    const f_2=() => {
-      const f_3=() => Return(f());
-      return Bind_1(FromContinuations((ok) => {
-        requestAnimationFrame(() => {
-          ok();
-        });
-      }), (_1, _2) =>(f_3(_1))(_2));
-    };
-    return Bind_1(Sleep(50), (_1, _2) =>(f_2(_1))(_2));
-  };
-  return Delay((_1, _2) =>(f_1(_1))(_2));
+  return Delay(() => Bind_1(Sleep(50), () => Bind_1(FromContinuations((ok) => {
+    requestAnimationFrame(() => {
+      ok();
+    });
+  }), () => Return(f()))));
 }
 function mount(doc){
   const host=globalThis.document.createElement("div");
@@ -345,10 +338,10 @@ function Equals(a, b){
 }
 function arrayEquals(a, b){
   let eq, i;
-  if(length_1(a)===length_1(b)){
+  if(a.length===b.length){
     eq=true;
     i=0;
-    while(eq&&i<length_1(a))
+    while(eq&&i<a.length)
       {
         !Equals(get(a, i), get(b, i))?eq=false:void 0;
         i=i+1|0;
@@ -410,7 +403,7 @@ function hashString(s){
 }
 function hashArray(o){
   let h=-34948909;
-  for(let i=0, _1=length_1(o)-1|0;i<=_1;i++)h=hashMix(h, Hash(get(o, i)));
+  for(let i=0, _1=o.length-1|0;i<=_1;i++)h=hashMix(h, Hash(get(o, i)));
   return h;
 }
 function hashObject(o){
@@ -427,12 +420,12 @@ function hashObject(o){
 }
 function compareArrays(a, b){
   let cmp, i;
-  if(length_1(a)<length_1(b))return -1;
-  else if(length_1(a)>length_1(b))return 1;
+  if(a.length<b.length)return -1;
+  else if(a.length>b.length)return 1;
   else {
     cmp=0;
     i=0;
-    while(cmp===0&&i<length_1(a))
+    while(cmp===0&&i<a.length)
       {
         cmp=Compare(get(a, i), get(b, i));
         i=i+1|0;
@@ -1341,8 +1334,7 @@ let _c=Lazy((_i) => class $StartupCode_Main {
     const s_1={name:_3.name, run:() => {
       Test("Const").Run(Runner.Yield(GetAsync(Const(12))).EqualAsync((v_2) => v_2, () => 12));
       const _11=Test("ConstAsync");
-      const f_1=() => Return(86);
-      const a=Delay((_33, _34) =>(f_1(_33))(_34));
+      const a=Delay(() => Return(86));
       _11.Run(Runner.Yield([a, GetAsync(ConstAsync(a))]).EqualAsync((t) => t[1], () => 86));
       const _12=Test("FromVar");
       const rv=_c_1.Create_1(38);
@@ -1395,13 +1387,10 @@ let _c=Lazy((_i) => class $StartupCode_Main {
       const _16=Test("MapAsync");
       const count_3=[0];
       const rv_4=_c_1.Create_1(11);
-      _16.Run(Runner.Yield([count_3, rv_4, GetAsync(MapAsync((x) => {
-        const f_2=() => {
-          count_3[0]=count_3[0]+1|0;
-          return Return(Math.imul(x, 43));
-        };
-        return Delay((_33, _34) =>(f_2(_33))(_34));
-      }, rv_4.View))]).EqualMsgAsync((t) => t[2], () => Math.imul(11, 43), "initial").For((a_1) => {
+      _16.Run(Runner.Yield([count_3, rv_4, GetAsync(MapAsync((x) => Delay(() => {
+        count_3[0]=count_3[0]+1|0;
+        return Return(Math.imul(x, 43));
+      }), rv_4.View))]).EqualMsgAsync((t) => t[2], () => Math.imul(11, 43), "initial").For((a_1) => {
         const rv_7=a_1[1];
         rv_7.Set(45);
         return Runner.Yield([a_1[0], rv_7, a_1[2]]);
@@ -1426,13 +1415,10 @@ let _c=Lazy((_i) => class $StartupCode_Main {
       const count_5=[0];
       const rv1_1=_c_1.Create_1(36);
       const rv2_1=_c_1.Create_1(22);
-      _18.Run(Runner.Yield([count_5, rv1_1, rv2_1, GetAsync(MapAsync2((_33, _34) => {
-        const f_2=() => {
-          count_5[0]=count_5[0]+1|0;
-          return Return(_33-_34|0);
-        };
-        return Delay((_35, _36) =>(f_2(_35))(_36));
-      }, rv1_1.View, rv2_1.View))]).EqualMsgAsync((t) => t[3], () => 36-22|0, "initial").For((a_1) => {
+      _18.Run(Runner.Yield([count_5, rv1_1, rv2_1, GetAsync(MapAsync2((_33, _34) => Delay(() => {
+        count_5[0]=count_5[0]+1|0;
+        return Return(_33-_34|0);
+      }), rv1_1.View, rv2_1.View))]).EqualMsgAsync((t) => t[3], () => 36-22|0, "initial").For((a_1) => {
         const rv1_8=a_1[1];
         rv1_8.Set(82);
         return Runner.Yield([a_1[0], rv1_8, a_1[2], a_1[3]]);
@@ -1661,13 +1647,7 @@ let _c=Lazy((_i) => class $StartupCode_Main {
         return Runner.Yield([rv_7, a_1[1]]);
       }).EqualMsgAsync((t) => t[1], () => 84, "after set").For((a_1) => {
         const rv_7=a_1[0];
-        const v_2=MapAsync((x) => {
-          const f_2=() => {
-            const f_3=() => Return(x);
-            return Bind_1(Sleep(100), (_33, _34) =>(f_3(_33))(_34));
-          };
-          return Delay((_33, _34) =>(f_2(_33))(_34));
-        }, rv_7.View);
+        const v_2=MapAsync((x) => Delay(() => Bind_1(Sleep(100), () => Return(x))), rv_7.View);
         return Runner.Yield([rv_7, a_1[1], v_2, FromContinuations((ok) => Get(ok, v_2))]);
       }).EqualMsgAsync((t) => t[3], () => 84, "async before set").For((a_1) => {
         const rv_7=a_1[0];
@@ -1682,13 +1662,7 @@ let _c=Lazy((_i) => class $StartupCode_Main {
         return Runner.Yield([rv_7, a_1[1]]);
       }).EqualMsgAsync((t) => t[1], () => 62, "after set").For((a_1) => {
         const rv_7=a_1[0];
-        const v_2=MapAsync((x) => {
-          const f_2=() => {
-            const f_3=() => Return(x);
-            return Bind_1(Sleep(100), (_33, _34) =>(f_3(_33))(_34));
-          };
-          return Delay((_33, _34) =>(f_2(_33))(_34));
-        }, rv_7.View);
+        const v_2=MapAsync((x) => Delay(() => Bind_1(Sleep(100), () => Return(x))), rv_7.View);
         return Runner.Yield([rv_7, a_1[1], v_2, GetAsync(v_2)]);
       }).EqualMsgAsync((t) => t[3], () => 62, "async before set").For((a_1) => {
         const rv_7=a_1[0];
@@ -1731,8 +1705,8 @@ let _c=Lazy((_i) => class $StartupCode_Main {
         get2D(sheet, i_1, 0).Set(Join(get2D(sheet, i_1-1|0, 0).View));
         for(let j_1=1, _34=n-1|0;j_1<=_34;j_1++){
           const j=j_1;
-          const set_1=(f_2) => {
-            get2D(sheet, i, j).Set(Map2((_35, _36) =>(f_2(_35))(_36), Join(get2D(sheet, i-1|0, j).View), Join(get2D(sheet, i, j-1|0).View)));
+          const set_1=(f_1) => {
+            get2D(sheet, i, j).Set(Map2((_35, _36) =>(f_1(_35))(_36), Join(get2D(sheet, i-1|0, j).View), Join(get2D(sheet, i, j-1|0).View)));
           };
           if(i_1===100&&j_1===100)set_1((a_1) =>(b) => {
             console.log("calculating value at (100, 100)");
@@ -2651,7 +2625,7 @@ function Wrap(underlying, extract, createItem, updateItem){
 }
 function ofArray(arr){
   let r=FSharpList.Empty;
-  for(let i=length_1(arr)-1|0, _1=0;i>=_1;i--)r=FSharpList.Cons(get(arr, i), r);
+  for(let i=arr.length-1|0, _1=0;i>=_1;i--)r=FSharpList.Cons(get(arr, i), r);
   return r;
 }
 function ofSeq(s){
@@ -2826,7 +2800,7 @@ function contains(el, x){
   return c;
 }
 function listEmpty(){
-  throw new ArgumentException("New_2", "The input list was empty.");
+  throw new ArgumentException("The input list was empty.", null, null);
 }
 function New(Name, Done){
   return{Name:Name, Done:Done};
@@ -2841,7 +2815,7 @@ class ListModel extends Object_1 {
     return exists_2((it) => Equals(this.key(it), key), this.u0076ar.Get());
   }
   get LengthAsView(){
-    return Map_1((arr) => length_1(arr), this.u0076ar.View);
+    return Map_1((arr) => arr.length, this.u0076ar.View);
   }
   RemoveByKey(key){
     this.u0076ar.Set(this.storage.SRemoveIf((i) => Equals(this.key(i), key), this.u0076ar.Get()));
@@ -2886,23 +2860,18 @@ class ListModel extends Object_1 {
   GetEnumerator0(){
     return Get0(this.u0076ar.Get());
   }
-  constructor(i, _1, _2, _3){
-    let key, storage;
+  constructor(i, key, var_1, storage){
     if(i=="New_3"){
-      key=_1;
-      storage=_2;
-      i="New";
-      _1=key;
-      _2=_c_1.Create_1(ofSeq_1(distinctBy(key, storage.SInit())));
-      _3=storage;
+      const key_1=key;
+      const storage_1=var_1;
+      key=key_1;
+      var_1=_c_1.Create_1(ofSeq_1(distinctBy(key_1, storage_1.SInit())));
+      storage=storage_1;
     }
-    const key_1=_1;
-    const var_1=_2;
-    const storage_1=_3;
     super();
-    this.key=key_1;
+    this.key=key;
     this.u0076ar=var_1;
-    this.storage=storage_1;
+    this.storage=storage;
     this.v=Map_1((x) => x.slice(), this.u0076ar.View);
     this.it=new Dictionary("New");
   }
@@ -2965,7 +2934,7 @@ function head_1(s){
   }
 }
 function nth(index, s){
-  if(index<0)throw new ArgumentException("New_2", "The input must be non-negative.");
+  if(index<0)throw new ArgumentException("The input must be non-negative.", null, null);
   let pos=-1;
   const e=Get_1(s);
   try {
@@ -3064,7 +3033,7 @@ function fold(f, x, s){
 }
 function findIndex(p, s){
   const m=tryFindIndex(p, s);
-  if(m==null)throw new KeyNotFoundException("New_1");
+  if(m==null)throw new KeyNotFoundException(null);
   else return m.$0;
 }
 function tryFindIndex(ok, s){
@@ -3111,7 +3080,7 @@ function forall(p, s){
   return!exists_1((x) =>!p(x), s);
 }
 function seqEmpty(){
-  throw new ArgumentException("New_2", "The input sequence was empty.");
+  throw new ArgumentException("The input sequence was empty.", null, null);
 }
 function exists_1(p, s){
   const e=Get_1(s);
@@ -3135,15 +3104,10 @@ function get_UseAnimations(){
   return UseAnimations();
 }
 function Play(anim){
-  const f=() => {
-    const x=Run(() => { }, Actions(anim));
-    const f_1=() => {
-      Finalize(anim);
-      return Return(void 0);
-    };
-    return Bind_1(x, (_1, _2) =>(f_1(_1))(_2));
-  };
-  return Delay((_1, _2) =>(f(_1))(_2));
+  return Delay(() => Bind_1(Run(() => { }, Actions(anim)), () => {
+    Finalize(anim);
+    return Return(void 0);
+  }));
 }
 function Append(a, a_1){
   return Anim(Append_1(a.$0, a_1.$0));
@@ -3330,9 +3294,6 @@ function get(arr, n){
   checkBounds(arr, n);
   return arr[n];
 }
-function length_1(arr){
-  return arr.dims===2?Math.imul(arr.length, arr.length?arr[0].length:0):arr.length;
-}
 function create2D(n, m, x){
   const arr=init_3(n, () => create(m, x));
   arr.dims=2;
@@ -3343,10 +3304,10 @@ function set2D(arr, n1, n2, x){
   arr[n1][n2]=x;
 }
 function checkBounds2D(arr, n1, n2){
-  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw new IndexOutOfRangeException("New_1");
+  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw new IndexOutOfRangeException(null);
 }
 function checkBounds(arr, n){
-  if(n<0||n>=arr.length)throw new IndexOutOfRangeException("New_1");
+  if(n<0||n>=arr.length)throw new IndexOutOfRangeException(null);
 }
 function set(arr, n, x){
   checkBounds(arr, n);
@@ -3396,7 +3357,10 @@ class Dictionary extends Object_1 {
         this.count=this.count+1|0;
         d.push({K:k, V:v});
       }
-      else d[m.$0]={K:k, V:v};
+      else {
+        const i=m.$0;
+        d[i]={K:d[i].K, V:v};
+      }
     }
   }
   Item(k){
@@ -3408,7 +3372,7 @@ class Dictionary extends Object_1 {
     if(d==null)return false;
     else {
       const r=filter_2((a) =>!this.equals.apply(null, [(KeyValue(a))[0], k]), d);
-      return length_1(r)<d.length&&(this.count=this.count-1|0,length_1(r)===0?this.data["delete"](h):this.data.set(h, r),true);
+      return r.length<d.length&&(this.count=this.count-1|0,r.length===0?this.data["delete"](h):this.data.set(h, r),true);
     }
   }
   get(k){
@@ -3426,16 +3390,25 @@ class Dictionary extends Object_1 {
     const m=this.data;
     return Get0(Array.prototype.concat.apply([], Array.from(m.values())));
   }
-  constructor(i, _1, _2, _3){
-    if(i=="New"){
-      i="New_6";
-      _1=[];
-      _2=Equals;
-      _3=Hash;
+  add(k, v){
+    const h=this.hash(k);
+    const d=this.data.get(h);
+    if(d==null){
+      this.count=this.count+1|0;
+      this.data.set(h, new Array({K:k, V:v}));
     }
-    const init_4=_1;
-    const equals=_2;
-    const hash=_3;
+    else {
+      exists_2((a) => this.equals.apply(null, [(KeyValue(a))[0], k]), d)?alreadyAdded():void 0;
+      this.count=this.count+1|0;
+      d.push({K:k, V:v});
+    }
+  }
+  constructor(i, init_4, equals, hash){
+    if(i=="New"){
+      init_4=[];
+      equals=Equals;
+      hash=Hash;
+    }
     super();
     this.equals=equals;
     this.hash=hash;
@@ -3446,7 +3419,7 @@ class Dictionary extends Object_1 {
       while(e.MoveNext())
         {
           const x=e.Current;
-          this.set(x.K, x.V);
+          this.add(x.K, x.V);
         }
     }
     finally {
@@ -3668,23 +3641,12 @@ class TestBuilder extends SubtestBuilder {
         if(m.$==1){
           const asy=m.$0;
           const __done__=asserter.async();
-          const f=() => {
-            const f_1=() => {
-              const f_2=(a) => {
-                asserter.equal(a, null, "Test threw an unexpected asynchronous exception");
-                return Return(void 0);
-              };
-              const f_3=() => {
-                const f_4=() => Return(void 0);
-                return Bind_1(WithTimeout(1000, asy), (_1, _2) =>(f_4(_1))(_2));
-              };
-              return TryWith(Delay((_1, _2) =>(f_3(_1))(_2)), (_1, _2) =>(f_2(_1))(_2));
-            };
-            return TryFinally(Delay((_1, _2) =>(f_1(_1))(_2)), () => {
-              __done__();
-            });
-          };
-          Start(Delay((_1, _2) =>(f(_1))(_2)), null);
+          Start(Delay(() => TryFinally(Delay(() => TryWith(Delay(() => Bind_1(WithTimeout(1000, asy), () => Return(void 0))), (a) => {
+            asserter.equal(a, null, "Test threw an unexpected asynchronous exception");
+            return Return(void 0);
+          })), () => {
+            __done__();
+          })), null);
         }
       }
       catch(e_1){
@@ -3725,7 +3687,7 @@ function Id(){
 function DecodeList(decEl){
   return() =>(a) => {
     const e=decEl();
-    return init(length_1(a), (i) => e(get(a, i)));
+    return init(a.length, (i) => e(get(a, i)));
   };
 }
 class CheckedInput {
@@ -4033,7 +3995,7 @@ function Sequence_1(snaps){
   if(snaps_1.length==0)return{s:Forever([])};
   else {
     const res={s:Waiting([], [])};
-    let w=length_1(snaps_1)-1|0;
+    let w=snaps_1.length-1|0;
     const cont=() => {
       if(w===0){
         const vs=map_2((s) => {
@@ -4188,7 +4150,7 @@ function MarkForever(sn, v){
   if(m!=null&&m.$==3){
     sn.s=Forever(v);
     const qa=m.$0;
-    for(let i=0, _1=length_1(qa)-1|0;i<=_1;i++)(get(qa, i))(v);
+    for(let i=0, _1=qa.length-1|0;i<=_1;i++)(get(qa, i))(v);
   }
 }
 function MarkReady(sn, v){
@@ -4196,7 +4158,7 @@ function MarkReady(sn, v){
   if(m!=null&&m.$==3){
     sn.s=Ready(v, m.$1);
     const qa=m.$0;
-    for(let i=0, _1=length_1(qa)-1|0;i<=_1;i++)(get(qa, i))(v);
+    for(let i=0, _1=qa.length-1|0;i<=_1;i++)(get(qa, i))(v);
   }
 }
 function JoinInner_1(snap){
@@ -4237,7 +4199,7 @@ function EnqueueSafe(q, x){
   if(q.length%20===0){
     const qcopy=q.slice(0);
     Clear(q);
-    for(let i=0, _1=length_1(qcopy)-1|0;i<=_1;i++){
+    for(let i=0, _1=qcopy.length-1|0;i<=_1;i++){
       const o=get(qcopy, i);
       if(typeof o=="object")(((sn) => {
         if(sn.s)q.push(sn);
@@ -4329,33 +4291,24 @@ function Map3Opt5(fn, y, sn1, sn3){
 function Map3Opt6(fn, z, sn1, sn2){
   return Map2_1((_1, _2) => fn(_1, _2, z), sn1, sn2);
 }
-function Trim(s){
-  return s.replace(new RegExp("^\\s+"), "").replace(new RegExp("\\s+$"), "");
-}
 function SubstringChecked(s, ix, ct){
-  if(ix<0||ct<0||(ix+ct|0)>s.length)throw new ArgumentOutOfRangeException("New_2", "length");
-  return Substring(s, ix, ct);
-}
-function Substring(s, ix, ct){
-  return s.substr(ix, ct);
+  if(ix<0||ct<0||(ix+ct|0)>s.length)throw new ArgumentOutOfRangeException("length", null);
+  return s.slice(ix, ix+ct);
 }
 function concat(separator, strings){
   return ofSeq_1(strings).join(separator);
 }
 function SplitChars(s, sep, opts){
-  return Split(s, new RegExp("["+RegexEscape(sep.join(""))+"]"), opts);
+  return Split(s, new RegExp(sep==null||sep.length==0?"\\s":"["+RegexEscape(sep.join(""))+"]"), opts);
 }
 function StartsWith(t, s){
   return t.substring(0, s.length)==s;
 }
 function Split(s, pat, opts){
-  return(opts&1)!==0?filter_2((x) => x!=="", (opts&2)!==0?map_2((x) => Trim(x), SplitWith(s, pat)):SplitWith(s, pat)):(opts&2)!==0?map_2((x) => Trim(x), SplitWith(s, pat)):SplitWith(s, pat);
+  return(opts&1)!==0?filter_2((x) => x!=="", (opts&2)!==0?map_2((x) => x.trim(), s.split(pat)):s.split(pat)):(opts&2)!==0?map_2((x) => x.trim(), s.split(pat)):s.split(pat);
 }
 function RegexEscape(s){
   return s.replace(new RegExp("[-\\/\\\\^$*+?.()|[\\]{}]", "g"), "\\$&");
-}
-function SplitWith(str, pat){
-  return str.split(pat);
 }
 function forall_1(f, s){
   return forall(f, protect(s));
@@ -4369,7 +4322,7 @@ function InMemory(init_4){
 function exists_2(f, x){
   let e=false;
   let i=0;
-  const l=length_1(x);
+  const l=x.length;
   while(!e&&i<l)
     if(f(x[i]))e=true;
     else i=i+1|0;
@@ -4430,7 +4383,7 @@ function map_2(f, arr){
 function forall_2(f, x){
   let a=true;
   let i=0;
-  const l=length_1(x);
+  const l=x.length;
   while(a&&i<l)
     if(f(x[i]))i=i+1|0;
     else a=false;
@@ -4448,7 +4401,7 @@ function tryPick(f, arr){
   return res;
 }
 function init_3(size, f){
-  if(size<0)throw new ArgumentException("New_2", "The input must be non-negative.");
+  if(size<0)throw new ArgumentException("The input must be non-negative.", null, null);
   const r=new Array(size);
   for(let i=0, _1=size-1|0;i<=_1;i++)r[i]=f(i);
   return r;
@@ -4466,7 +4419,7 @@ function foldBack(f, arr, zero){
 }
 function pick(f, arr){
   const m=tryPick(f, arr);
-  if(m==null)throw new KeyNotFoundException("New_1");
+  if(m==null)throw new KeyNotFoundException(null);
   else return m.$0;
 }
 function choose(f, arr){
@@ -4484,7 +4437,7 @@ function Get_1(x){
 function ArrayEnumerator(s){
   return new T(0, null, (e) => {
     const i=e.s;
-    return i<length_1(s)&&(e.c=get(s, i),e.s=i+1|0,true);
+    return i<s.length&&(e.c=get(s, i),e.s=i+1|0,true);
   }, void 0);
 }
 function StringEnumerator(s){
@@ -4556,20 +4509,12 @@ class Trans extends Object_1 {
   TChange(x, y){
     return this.change(x, y);
   }
-  constructor(i, _1, _2, _3, _4){
-    let ch;
+  constructor(i, change, enter, exit, flags){
     if(i=="New_2"){
-      ch=_1;
-      i="New";
-      _1=ch;
-      _2=Const_1;
-      _3=Const_1;
-      _4=1;
+      enter=Const_1;
+      exit=Const_1;
+      flags=1;
     }
-    const change=_1;
-    const enter=_2;
-    const exit=_3;
-    const flags=_4;
     super();
     this.change=change;
     this.enter=enter;
@@ -4655,7 +4600,7 @@ class HashSet extends Object_1 {
     return this.count;
   }
   IntersectWith(xs){
-    const other=new HashSet("New_4", xs, this.equals, this.hash);
+    const other=new HashSet("Init", xs, this.equals, this.hash);
     const m=this.data;
     const all=Array.prototype.concat.apply([], Array.from(m.values()));
     for(let i=0, _1=all.length-1|0;i<=_1;i++){
@@ -4685,30 +4630,22 @@ class HashSet extends Object_1 {
       else i=i+1|0;
     return!c;
   }
-  constructor(i, _1, _2, _3){
+  constructor(i, init_4, equals, hash){
     if(i=="New"){
-      i="New_4";
-      _1=[];
-      _2=Equals;
-      _3=Hash;
+      init_4=[];
+      equals=Equals;
+      hash=Hash;
     }
-    let init_4;
-    if(i=="New_1"){
-      init_4=_1;
-      i="New_4";
-      _1=init_4;
-      _2=Equals;
-      _3=Hash;
+    if(i=="FromEnumerable"){
+      equals=Equals;
+      hash=Hash;
     }
-    const init_5=_1;
-    const equals=_2;
-    const hash=_3;
     super();
     this.equals=equals;
     this.hash=hash;
     this.data=new Map();
     this.count=0;
-    const e=Get_1(init_5);
+    const e=Get_1(init_4);
     try {
       while(e.MoveNext())
         this.add(e.Current);
@@ -4789,29 +4726,15 @@ function CreateRunState(parent, doc){
   return New_8(get_Empty_1(), CreateElemNode(parent, EmptyAttr(), doc));
 }
 function PerformAnimatedUpdate(childrenOnly, st, doc){
-  if(get_UseAnimations()){
-    const f=() => {
-      const cur=FindAll(doc);
-      const change=ComputeChangeAnim(st, cur);
-      const enter=ComputeEnterAnim(st, cur);
-      const x=Play(Append(change, ComputeExitAnim(st, cur)));
-      const f_1=() => {
-        const x_1=SyncElemNodesNextFrame(childrenOnly, st);
-        const f_2=() => {
-          const x_2=Play(enter);
-          const f_3=() => {
-            st.PreviousNodes=cur;
-            return Return(void 0);
-          };
-          return Bind_1(x_2, (_1, _2) =>(f_3(_1))(_2));
-        };
-        return Bind_1(x_1, (_1, _2) =>(f_2(_1))(_2));
-      };
-      return Bind_1(x, (_1, _2) =>(f_1(_1))(_2));
-    };
-    return Delay((_1, _2) =>(f(_1))(_2));
-  }
-  else return SyncElemNodesNextFrame(childrenOnly, st);
+  return get_UseAnimations()?Delay(() => {
+    const cur=FindAll(doc);
+    const change=ComputeChangeAnim(st, cur);
+    const enter=ComputeEnterAnim(st, cur);
+    return Bind_1(Play(Append(change, ComputeExitAnim(st, cur))), () => Bind_1(SyncElemNodesNextFrame(childrenOnly, st), () => Bind_1(Play(enter), () => {
+      st.PreviousNodes=cur;
+      return Return(void 0);
+    })));
+  }):SyncElemNodesNextFrame(childrenOnly, st);
 }
 function PerformSyncUpdate(childrenOnly, st, doc){
   const cur=FindAll(doc);
@@ -5013,37 +4936,28 @@ class Runner {
     });
   }
   EqualMsgAsync(actual, expected, message){
-    return this.AddTestAsync((_1, _2) => {
-      const f=() => {
-        const expected_1=expected(_2);
-        const x=actual(_2);
-        const f_1=(a) => {
-          _1.pushResult({
-            result:Equals(a, expected_1), 
-            actual:a, 
-            expected:expected_1, 
-            message:message
-          });
-          return Return(void 0);
-        };
-        return Bind_1(x, (_3, _4) =>(f_1(_3))(_4));
-      };
-      return Delay((_3, _4) =>(f(_3))(_4));
-    });
+    return this.AddTestAsync((_1, _2) => Delay(() => {
+      const expected_1=expected(_2);
+      return Bind_1(actual(_2), (a) => {
+        _1.pushResult({
+          result:Equals(a, expected_1), 
+          actual:a, 
+          expected:expected_1, 
+          message:message
+        });
+        return Return(void 0);
+      });
+    }));
   }
   For(y){
     return Runner.Runner((asserter) => {
       const m=this.Invoke(asserter);
       if(m.$==1){
         const a=m.$0;
-        const f=() => {
-          const f_1=(a_1) => {
-            const m_1=y(a_1).Invoke(asserter);
-            return m_1.$==1?m_1.$0:Return(m_1.$0);
-          };
-          return Bind_1(a, (_1, _2) =>(f_1(_1))(_2));
-        };
-        return Choice2Of2(Delay((_1, _2) =>(f(_1))(_2)));
+        return Choice2Of2(Delay(() => Bind_1(a, (a_1) => {
+          const m_1=y(a_1).Invoke(asserter);
+          return m_1.$==1?m_1.$0:Return(m_1.$0);
+        })));
       }
       else return y(m.$0).Invoke(asserter);
     });
@@ -5060,22 +4974,17 @@ class Runner {
     });
   }
   EqualAsync(actual, expected){
-    return this.AddTestAsync((_1, _2) => {
-      const f=() => {
-        const expected_1=expected(_2);
-        const x=actual(_2);
-        const f_1=(a) => {
-          _1.pushResult({
-            result:Equals(a, expected_1), 
-            actual:a, 
-            expected:expected_1
-          });
-          return Return(void 0);
-        };
-        return Bind_1(x, (_3, _4) =>(f_1(_3))(_4));
-      };
-      return Delay((_3, _4) =>(f(_3))(_4));
-    });
+    return this.AddTestAsync((_1, _2) => Delay(() => {
+      const expected_1=expected(_2);
+      return Bind_1(actual(_2), (a) => {
+        _1.pushResult({
+          result:Equals(a, expected_1), 
+          actual:a, 
+          expected:expected_1
+        });
+        return Return(void 0);
+      });
+    }));
   }
   static Zero(){
     return Runner.Runner(() => Choice1Of2(void 0));
@@ -5096,14 +5005,7 @@ class Runner {
     return Create_3(Runner, {$:0, $0:Item});
   }
   AddTestAsync(t){
-    return Runner.Runner((asserter) => MapAsync_2((args) => {
-      const f=() => {
-        const x=t(asserter, args);
-        const f_1=() => Return(args);
-        return Bind_1(x, (_1, _2) =>(f_1(_1))(_2));
-      };
-      return Delay((_1, _2) =>(f(_1))(_2));
-    }, this.Invoke(asserter)));
+    return Runner.Runner((asserter) => MapAsync_2((args) => Delay(() => Bind_1(t(asserter, args), () => Return(args))), this.Invoke(asserter)));
   }
   $;
   $0;
@@ -5114,29 +5016,21 @@ function WithTimeout(_1, a){
 function Map_4(f, x){
   if(x.$==1){
     const args=x.$0;
-    const f_1=() => {
-      const f_2=(a) => Return(f(a));
-      return Bind_1(args, (_1, _2) =>(f_2(_1))(_2));
-    };
-    return Choice2Of2(Delay((_1, _2) =>(f_1(_1))(_2)));
+    return Choice2Of2(Delay(() => Bind_1(args, (a) => Return(f(a)))));
   }
   else return Choice1Of2(f(x.$0));
 }
 function MapAsync_2(f, x){
   if(x.$==1){
     const args=x.$0;
-    const f_1=() => {
-      const f_2=(a) => f(a);
-      return Bind_1(args, (_1, _2) =>(f_2(_1))(_2));
-    };
-    return Choice2Of2(Delay((_1, _2) =>(f_1(_1))(_2)));
+    return Choice2Of2(Delay(() => Bind_1(args, (a) => f(a))));
   }
   else return Choice2Of2(f(x.$0));
 }
 function Delay(mk){
   return(c) => {
     try {
-      mk(void 0, c);
+      (mk())(c);
     }
     catch(e){
       c.k(No(e));
@@ -5180,7 +5074,7 @@ function Bind_1(r, f){
         const x=a.$0;
         scheduler().Fork(() => {
           try {
-            f(x, c);
+            (f(x))(c);
           }
           catch(e){
             c.k(No(e));
@@ -5250,7 +5144,7 @@ function TryWith(r, f){
       if(a.$==0)c.k(Ok(a.$0));
       else if(a.$==1){
         try {
-          f(a.$0, c);
+          (f(a.$0))(c);
         }
         catch(e){
           c.k(a);
@@ -5276,7 +5170,10 @@ function checkCancel(r){
   };
 }
 function Register(ct, callback){
-  if(ct===noneCT())return{Dispose(){ }};
+  if(ct===noneCT()||ct.c){
+    ct.c?callback():void 0;
+    return{Dispose(){ }};
+  }
   else {
     const i=ct.r.push(callback)-1|0;
     return{Dispose(){
@@ -5285,7 +5182,7 @@ function Register(ct, callback){
   }
 }
 function cancel(c){
-  c.k(Cc(new OperationCanceledException("New_1", c.ct)));
+  c.k(Cc(new OperationCanceledException(null, null, c.ct)));
 }
 function defCTS(){
   return _c_8.defCTS;
@@ -5317,25 +5214,22 @@ class Event_2 {
     const a=this.Handlers.slice();
     for(let i=0, _1=a.length-1|0;i<=_1;i++)(get(a, i))(null, x);
   }
-  Subscribe_1(observer_1){
+  Dispose(){ }
+  Subscribe(observer_1){
     const this_1=this;
     const h=(_1, x) => observer_1.OnNext(x);
-    this.AddHandler_1(h);
+    this.AddHandler(h);
     return{Dispose(){
-      return this_1.RemoveHandler_1(h);
+      return this_1.RemoveHandler(h);
     }};
   }
-  AddHandler_1(h){
+  AddHandler(h){
     this.Handlers.push(h);
   }
-  RemoveHandler_1(h){
+  RemoveHandler(h){
     const o=tryFindIndex((y) => Equals(h, y), this.Handlers);
     if(o==null){ }
     else this.Handlers.splice(o.$0, 1);
-  }
-  Dispose(){ }
-  Subscribe(observer_1){
-    return this.Subscribe_1(observer_1);
   }
   static New(Handlers){
     return Create_3(Event_2, {Handlers:Handlers});
@@ -5359,7 +5253,7 @@ function ofSeqNonCopying(xs){
   }
 }
 function TreeReduce(defaultValue, reduction, array){
-  const l=length_1(array);
+  const l=array.length;
   function loop(off){
     return(len) => {
       switch(len<=0?0:len===1?off>=0&&off<l?1:2:2){
@@ -5380,7 +5274,7 @@ function mapInPlace(f, arr){
   return arr;
 }
 function MapTreeReduce(mapping, defaultValue, reduction, array){
-  const l=length_1(array);
+  const l=array.length;
   function loop(off){
     return(len) => {
       switch(len<=0?0:len===1?off>=0&&off<l?1:2:2){
@@ -5443,7 +5337,7 @@ function Obsolete(sn){
   const m=sn.s;
   if(!(m==null||(m!=null&&m.$==2?(_1=m.$1,false):m!=null&&m.$==3?(_1=m.$1,false):true))){
     sn.s=null;
-    for(let i=0, _2=length_1(_1)-1|0;i<=_2;i++){
+    for(let i=0, _2=_1.length-1|0;i<=_2;i++){
       const o=get(_1, i);
       if(typeof o=="object")(((sn_1) => {
         Obsolete(sn_1);
@@ -5488,32 +5382,15 @@ class DynamicAttrNode extends Object_1 {
 }
 class ArgumentException extends Error {
   paramName;
-  constructor(i, _1, _2){
-    let message;
-    if(i=="New_2"){
-      message=_1;
-      i="New";
-      _1=message;
-      _2=null;
-    }
-    const message_1=_1;
-    const paramName=_2;
-    super(paramName==null?message_1:message_1+" (Parameter '"+paramName+"')");
+  constructor(message, paramName, innerExn){
+    super((message==null?"Value does not fall within the expected range.":message)+(paramName==null?"":" (Parameter '"+paramName+"')"));
+    this.inner=innerExn;
     this.paramName=paramName;
   }
 }
 class ArgumentOutOfRangeException extends ArgumentException {
-  constructor(i, _1, _2){
-    let paramName;
-    if(i=="New_2"){
-      paramName=_1;
-      i="New";
-      _1=paramName;
-      _2="Specified argument was out of the range of valid values.";
-    }
-    const paramName_1=_1;
-    const message=_2;
-    super("New", message, paramName_1);
+  constructor(paramName, message){
+    super(message==null?"Specified argument was out of the range of valid values.":message, paramName, null);
   }
 }
 class ArrayStorage extends Object_1 {
@@ -5632,7 +5509,10 @@ class AnimatedAttrNode extends Object_1 {
   }
 }
 function notPresent(){
-  throw new KeyNotFoundException("New_1");
+  throw new KeyNotFoundException(null);
+}
+function alreadyAdded(){
+  throw new ArgumentException("An item with the same key has already been added.", null, null);
 }
 function convertTextNode(n){
   let m=null;
@@ -5793,7 +5673,7 @@ function string(source, start, finish){
   }
 }
 function insufficientArg(){
-  throw new ArgumentException("New_2", "The input sequence has an insufficient number of elements.");
+  throw new ArgumentException("The input sequence has an insufficient number of elements.", null, null);
 }
 function mapiInPlace(f, arr){
   for(let i=0, _1=arr.length-1|0;i<=_1;i++)arr[i]=f(i, arr[i]);
@@ -5803,15 +5683,15 @@ function mapInPlace_1(f, arr){
   for(let i=0, _1=arr.length-1|0;i<=_1;i++)arr[i]=f(arr[i]);
 }
 function nonNegative(){
-  throw new ArgumentException("New_2", "The input must be non-negative.");
+  throw new ArgumentException("The input must be non-negative.", null, null);
 }
 function insufficient(){
-  throw new InvalidOperationException("New_2", "The input sequence has an insufficient number of elements.");
+  throw new InvalidOperationException("The input sequence has an insufficient number of elements.", null);
 }
 function arrContains(item, arr){
   let c=true;
   let i=0;
-  const l=length_1(arr);
+  const l=arr.length;
   while(c&&i<l)
     if(Equals(arr[i], item))c=false;
     else i=i+1|0;
@@ -5833,14 +5713,10 @@ function BatchUpdatesEnabled(){
 function StartProcessor(procAsync){
   let st=0;
   function work(){
-    const f=() => {
-      const f_1=() => {
-        const m=st;
-        return m===1?(st=0,Zero()):m===2?(st=1,work()):Zero();
-      };
-      return Bind_1(procAsync, (_1, _2) =>(f_1(_1))(_2));
-    };
-    return Delay((_1, _2) =>(f(_1))(_2));
+    return Delay(() => Bind_1(procAsync, () => {
+      const m=st;
+      return m===1?(st=0,Zero()):m===2?(st=1,work()):Zero();
+    }));
   }
   return() => {
     const m=st;
@@ -5887,13 +5763,8 @@ function observer(h){
   };
 }
 class IndexOutOfRangeException extends Error {
-  constructor(i, _1){
-    if(i=="New_1"){
-      i="New";
-      _1="Index was outside the bounds of the array.";
-    }
-    const message=_1;
-    super(message);
+  constructor(message){
+    super(message==null?"Index was outside the bounds of the array.":message);
   }
 }
 function New_7(DynElem, DynFlags, DynNodes, OnAfterRender_1){
@@ -6020,7 +5891,7 @@ function Finalize(a){
 }
 function ConcatActions(xs){
   const xs_1=ofSeqNonCopying(xs);
-  const m=length_1(xs_1);
+  const m=xs_1.length;
   if(m===0)return Const_2(void 0);
   else if(m===1)return get(xs_1, 0);
   else {
@@ -6100,7 +5971,7 @@ function FindAll(doc){
     return recF(1, el);
   }
   loop(doc);
-  return NodeSet(new HashSet("New_1", q));
+  return NodeSet(new HashSet("FromEnumerable", q));
 }
 function NodeSet(Item){
   return{$:0, $0:Item};
@@ -6183,21 +6054,10 @@ class Scheduler extends Object_1 {
 }
 class OperationCanceledException extends Error {
   ct;
-  constructor(i, _1, _2, _3){
-    let ct;
-    if(i=="New_1"){
-      ct=_1;
-      i="New";
-      _1="The operation was canceled.";
-      _2=null;
-      _3=ct;
-    }
-    const message=_1;
-    const inner=_2;
-    const ct_1=_3;
-    super(message);
+  constructor(message, inner, ct){
+    super(message==null?"The operation was canceled.":message);
     this.inner=inner;
-    this.ct=ct_1;
+    this.ct=ct;
   }
 }
 let _c_6=Lazy((_i) => class Client {
@@ -6265,13 +6125,14 @@ let _c_6=Lazy((_i) => class Client {
       el.value=(new Date(i)).toLocaleString();
     };
     this.DateTimeGetUnchecked=(el) => {
-      let o, m;
+      let o;
       const s_8=el.value;
       if(isBlank(s_8))return Some(CreateUnchecked(1, 1, 1, 0, 0, 0, 0));
       else {
         o=0;
-        const m_1=TryParse_1(s_8);
-        m=[m_1!=null&&m_1.$==1&&(o=m_1.$0,true), o];
+        const m=[TryParseTo(s_8, {get:() => o, set:(v) => {
+          o=v;
+        }}), o];
         return m[0]?Some(m[1]):null;
       }
     };
@@ -6482,24 +6343,15 @@ let _c_8=Lazy((_i) => class $StartupCode_Concurrency {
   }
 });
 function Clear(a){
-  a.splice(0, length_1(a));
+  a.splice(0, a.length);
 }
 function Dequeue(queue){
-  if(length_1(queue)===0)throw new InvalidOperationException("New_2", "Queue empty.");
+  if(queue.length===0)throw new InvalidOperationException("Queue empty.", null);
   return queue.shift();
 }
 class InvalidOperationException extends Error {
-  constructor(i, _1, _2){
-    let message;
-    if(i=="New_2"){
-      message=_1;
-      i="New";
-      _1=message;
-      _2=null;
-    }
-    const message_1=_1;
-    const innerExn=_2;
-    super(message_1);
+  constructor(message, innerExn){
+    super(message==null?"Operation is not valid due to the current state of the object.":message);
     this.inner=innerExn;
   }
 }
@@ -6507,20 +6359,15 @@ function isBlank(s){
   return forall_1(IsWhiteSpace, s);
 }
 class KeyNotFoundException extends Error {
-  constructor(i, _1){
-    if(i=="New_1"){
-      i="New";
-      _1="The given key was not present in the dictionary.";
-    }
-    const message=_1;
-    super(message);
+  constructor(message){
+    super(message==null?"The given key was not present in the dictionary.":message);
   }
 }
 function Filter_1(ok, set_1){
-  return new HashSet("New_1", filter_2(ok, ToArray_2(set_1)));
+  return new HashSet("FromEnumerable", filter_2(ok, ToArray_2(set_1)));
 }
 function Except_1(excluded, included){
-  const set_1=new HashSet("New_1", ToArray_2(included));
+  const set_1=new HashSet("FromEnumerable", ToArray_2(included));
   set_1.ExceptWith(ToArray_2(excluded));
   return set_1;
 }
@@ -6530,12 +6377,11 @@ function ToArray_2(set_1){
   return arr;
 }
 function Intersect_1(a, b){
-  const set_1=new HashSet("New_1", ToArray_2(a));
+  const set_1=new HashSet("FromEnumerable", ToArray_2(a));
   set_1.IntersectWith(ToArray_2(b));
   return set_1;
 }
 class CancellationTokenSource extends Object_1 {
-  init;
   c;
   pending;
   r;
@@ -6544,7 +6390,6 @@ class CancellationTokenSource extends Object_1 {
     this.c=false;
     this.pending=null;
     this.r=[];
-    this.init=1;
   }
 }
 function IsWhiteSpace(c){
@@ -6554,6 +6399,10 @@ function CreateUnchecked(y, mo, d, h, m, s, ms){
   const d_1=new Date(y, mo-1, d, h, m, s, ms);
   if(y<99)d_1.setFullYear(y);
   return d_1.getTime();
+}
+function TryParseTo(s, res){
+  const m=TryParse_1(s);
+  return m!=null&&m.$==1?(res.set(m.$0),true):(res.set(CreateUnchecked(1, 1, 1, 0, 0, 0, 0)),false);
 }
 function TryParse_1(s){
   const d=Date.parse(s);

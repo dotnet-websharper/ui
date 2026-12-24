@@ -72,7 +72,7 @@ type private AsyncProxy =
 
     [<Inline>]
     static member AwaitTask(t : System.Threading.Tasks.Task<'T>) : Async<'T> =
-        As (C.AwaitTask1 t)
+        As (C.AwaitTaskResult t)
 
     [<Inline>]
     static member StartChild(a: Async<'T>, ?timeOut: int) : Async<Async<'T>> =
@@ -143,8 +143,30 @@ type private CancellationTokenProxy =
     member this.IsCancellationRequested = X<bool>
 
     [<Inline>]
+    static member CtorProxy() = CT.None
+
+    [<Inline "{c: $canceled, r: []}">]
+    new (canceled: bool) = {}
+
+    [<Inline>]
+    member this.CanBeCanceled = this !==. C.noneCT
+
+    [<Inline>]
+    member this.Equals(other: CT) = this ===. other
+
+    [<Inline "$left === $right">]
+    static member op_Equality(left: CT, right: CT) = X<bool>
+
+    [<Inline "$left !== $right">]
+    static member op_Inequality(left: CT, right: CT) = X<bool>
+
+    [<Inline>]
     member this.Register(callback: System.Action) =
         As<CTR> (C.Register (As this) callback.Invoke)
+
+    [<Inline>]
+    member this.Register(callback: System.Action<obj>, state: obj) =
+        As<CTR> (C.Register (As this) (fun () -> callback.Invoke state))
 
     [<Inline>]
     member this.ThrowIfCancellationRequested() =
@@ -176,30 +198,28 @@ type private CancellationTokenSourceProxy () =
     member this.Token 
         with [<Inline "$this">] get() = X<CT>
 
-    member this.Cancel() =
+    [<Inline>]
+    member this.Cancel() = this.Cancel(false)
+
+    member this.Cancel(throwOnFirstException: bool) =
         if not c then
             c <- true
-            let errors = 
-                r |> Array.choose (fun a -> 
-                    try a()
-                        None
-                    with e -> Some e
-                )
-            if errors.Length > 0 then
-                raise (System.AggregateException(errors))    
-            
-    member this.Cancel(throwOnFirstException) =
-        if not throwOnFirstException then
-            this.Cancel()
-        else
-            if not c then
-                c <- true
-                r |> Array.iter (fun a -> a())   
- 
+            if throwOnFirstException then
+                r |> Array.iter (fun a -> a())
+            else
+                let errors = 
+                    r |> Array.choose (fun a -> 
+                        try a()
+                            None
+                        with e -> Some e
+                    )
+                if errors.Length > 0 then
+                    raise (System.AggregateException(errors))
+
     member this.CancelAfter(delay: int) =
         if not c then
             pending |> Option.iter JS.ClearTimeout
-            pending <- Some <| JS.SetTimeout this.Cancel delay
+            pending <- Some <| JS.SetTimeout (fun () -> this.Cancel(false)) delay
 
     [<Inline>]
     member this.CancelAfter(delay: System.TimeSpan) = this.CancelAfter(As<int> delay)
@@ -212,8 +232,17 @@ type private CancellationTokenSourceProxy () =
         tokens |> Array.iter (fun t -> t.Register(fun () -> cts.Cancel()) |> ignore)
         cts
 
+    [<Inline>]
     static member CreateLinkedTokenSource(t1: CT, t2: CT) =
         CancellationTokenSourceProxy.CreateLinkedTokenSource [| t1; t2 |]
+
+    [<Inline>]
+    static member CreateLinkedTokenSource(token: CT) =
+        CancellationTokenSourceProxy.CreateLinkedTokenSource [| token |]
+
+    [<Inline>]
+    static member CreateLinkedTokenSource(tokens: ReadOnlySpanProxy<CT>) =
+        CancellationTokenSourceProxy.CreateLinkedTokenSource(As<CT[]> tokens)
 
 [<Proxy(typeof<System.Threading.CancellationTokenRegistration>)>]
 type private CancellationTokenRegistrationProxy =

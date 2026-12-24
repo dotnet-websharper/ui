@@ -49,32 +49,36 @@ interface IObserver<T0>{
   OnError(a:Error):void
   OnNext(a:T0):void
 }
+interface IDelegateEvent<T0>{
+  AddHandler(a:T0):void
+  RemoveHandler(a:T0):void
+}
 function Main_1():void {
   restoreTheme_1();
   const tr=Doc.Element("button", [Class_1("btn theme-toggle"), Attr_1.Create("title", "Switch between the light and dark theme"), Handler_1<MouseEvent>("click", (a?) =>(a_1?) => toggleTheme_1())], [(((Doc.TextView(themeLabel_1()))as any)as Doc)]);
   LoadLocalTemplates_1("");
-  Doc.RunById("theme-slot", (((tr as Doc)as any)as Doc));
+  Doc.RunById("theme-slot", (tr as Doc));
   const _1:Doc=greetingDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-greeting", ((_1 as any)as Doc));
+  Doc.RunById("demo-greeting", _1);
   const _2:Doc=dataflowDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-dataflow", ((_2 as any)as Doc));
+  Doc.RunById("demo-dataflow", _2);
   const _3:Doc=listDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-list", ((_3 as any)as Doc));
+  Doc.RunById("demo-list", _3);
   const _4:Doc=animationDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-animation", ((_4 as any)as Doc));
+  Doc.RunById("demo-animation", _4);
   const _5:Doc=formDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-form", ((_5 as any)as Doc));
+  Doc.RunById("demo-form", _5);
   const _6:Doc=popoverDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-popover", ((_6 as any)as Doc));
+  Doc.RunById("demo-popover", _6);
   const _7:Doc=templateDemo_1();
   LoadLocalTemplates_1("");
-  Doc.RunById("demo-template", ((_7 as any)as Doc));
+  Doc.RunById("demo-template", _7);
   RunTests_1(([VarTest_1(), ViewTest_1(), ListModelTest_1(), SerializerTest_1(), EltTest_1(), InputTest_1(), AttrTest_1(), DocTest_1(), LensAndSubmitterTest_1()]as IEnumerable<{name:string,run:((a?:void) => void)}>)).ReplaceInDom(((globalThis.document.querySelector("#main"))as Node));
 }
 function restoreTheme_1():void {
@@ -102,17 +106,17 @@ function themeLabel_1():(() => Snap<string>) {
 }
 function greetingDemo_1():Doc {
   const name:Var<string>=_c_3.Create_1<string>("WebSharper");
-  const trimmed:(() => Snap<string>)=Map_5<string, string>((n:string) => Trim_1(((n as any)as string)), name.View);
+  const trimmed:(() => Snap<string>)=Map_5<string, string>((n:string) => n.trim(), name.View);
   const greeting:(() => Snap<string>)=Map_5<string, string>((n:string) => n==""?"Hello, stranger!":"Hello, "+n+"!", trimmed);
   return((Doc.Element("div", [Class_1("demo")], [formField_1("Your name", (((Doc.Input([Attr_1.Create("class", "input"), Attr_1.Create("placeholder", "Type a name\u2026")], name))as any)as Doc)), ((Doc.Element("div", [Class_1("actions")], [((Doc.Element("button", [Class_1("btn"), Handler_1<MouseEvent>("click", (a?) =>(a_1?) => name.Set("WebSharper"))], [Doc.TextNode("Reset")]))as Doc), ((Doc.Element("button", [Class_1("btn btn-primary"), Handler_1<MouseEvent>("click", (a?) =>(a_1?) => name.Set("Reactive F#"))], [Doc.TextNode("Use an example")]))as Doc)]))as Doc), ((Doc.Element("p", [Class_1("greeting"), DynamicClassPred_1("is-empty", Map_5<string, boolean>((n:string) => n=="", trimmed))], [(((Doc.TextView(greeting))as any)as Doc)]))as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<string, string>((n:string) => String(n.length)+" characters", name.View)))as any)as Doc)]))as Doc)]))as Doc);
 }
 function dataflowDemo_1():Doc {
   const first:Var<string>=_c_3.Create_1<string>("Ada");
   const last:Var<string>=_c_3.Create_1<string>("Lovelace");
-  const fullName:(() => Snap<string>)=Map2_2<string, string, string>((_1, _2) => Trim_1((((Trim_1(((_1 as any)as string))+" "+Trim_1(((_2 as any)as string)))as any)as string)), first.View, last.View);
-  const complete:(() => Snap<boolean>)=Map2_2<string, string, boolean>((_1, _2) => Trim_1(((_1 as any)as string))!=""&&Trim_1(((_2 as any)as string))!="", first.View, last.View);
+  const fullName:(() => Snap<string>)=Map2_2<string, string, string>((_1, _2) =>(((((((_1 as any)as string)).trim()+" "+(((_2 as any)as string)).trim())as any)as string)).trim(), first.View, last.View);
+  const complete:(() => Snap<boolean>)=Map2_2<string, string, boolean>((_1, _2) =>(((_1 as any)as string)).trim()!=""&&(((_2 as any)as string)).trim()!="", first.View, last.View);
   const initials:(() => Snap<string>)=Map2_2<string, string, string>((_1, _2) => {
-    const initial=(s:string) => Trim_1(((s as any)as string))==""?"?":SubstringChecked_1((((Trim_1(((s as any)as string)))as any)as string), 0, 1).toUpperCase();
+    const initial=(s:string) => s.trim()==""?"?":SubstringChecked_1((((s.trim())as any)as string), 0, 1).toUpperCase();
     return initial(_1)+initial(_2);
   }, first.View, last.View);
   return((Doc.Element("div", [Class_1("demo")], [((Doc.Element("div", [Class_1("form-grid")], [formField_1("First name", (((Doc.Input([Attr_1.Create("class", "input")], first))as any)as Doc)), formField_1("Last name", (((Doc.Input([Attr_1.Create("class", "input")], last))as any)as Doc))]))as Doc), ((Doc.Element("div", [Class_1("profile-card"), DynamicClassPred_1("is-complete", complete)], [((Doc.Element("div", [Class_1("avatar")], [(((Doc.TextView(initials))as any)as Doc)]))as Doc), ((Doc.Element("div", [Class_1("profile-text")], [((Doc.Element("strong", [], [(((Doc.TextView(fullName))as any)as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [(((Doc.TextView(Map_5<boolean, string>((ok:boolean) => ok?"Both fields are filled in \u2014 ready to submit.":"Fill in both fields to complete the profile.", complete)))as any)as Doc)]))as Doc)]))as Doc)]))as Doc)]))as Doc);
@@ -121,13 +125,13 @@ function listDemo_1():Doc {
   const tasks:ListModel<string, DemoTask>=Create_3<string, DemoTask>((t:DemoTask) => t.Name, ((ofArray_1([New_11("Reactive dataflow", _c_3.Create_1<boolean>(true)), New_11("Keyed list rendering", _c_3.Create_1<boolean>(false)), New_11("Type-safe DOM", _c_3.Create_1<boolean>(false))]))as IEnumerable<DemoTask>));
   const newTask:Var<string>=_c_3.Create_1<string>("");
   const addTask=() => {
-    const name:string=Trim_1((((newTask.Get())as any)as string));
+    const name:string=((((newTask.Get())as any)as string)).trim();
     if(name!=""&&!tasks.ContainsKey(name)){
       tasks.Append(New_11(name, _c_3.Create_1<boolean>(false)));
       newTask.Set("");
     }
   };
-  const doneCount:(() => Snap<number>)=Map_5<IEnumerable<boolean>, number>((flags:IEnumerable<boolean>) => length_2(filter_3<boolean>((x:boolean) => x, flags)), Join_2(MapCached_1<IEnumerable<(() => Snap<boolean>)>, (() => Snap<IEnumerable<boolean>>)>(Sequence_2, MapSeqCachedBy_1<DemoTask, (() => Snap<boolean>), string, any>(tasks.key, (t:DemoTask) => t.Done.View, (((tasks.u0076ar.View)as any)as (() => Snap<any>))))));
+  const doneCount:(() => Snap<number>)=Map_5<IEnumerable<boolean>, number>((flags:IEnumerable<boolean>) => length_1(filter_3<boolean>((x:boolean) => x, flags)), Join_2(MapCached_1<IEnumerable<(() => Snap<boolean>)>, (() => Snap<IEnumerable<boolean>>)>(Sequence_2, MapSeqCachedBy_1<DemoTask, (() => Snap<boolean>), string, any>(tasks.key, (t:DemoTask) => t.Done.View, (((tasks.u0076ar.View)as any)as (() => Snap<any>))))));
   return((Doc.Element("div", [Class_1("demo")], [((Doc.Element("div", [Class_1("toolbar")], [(((Doc.Input([Attr_1.Create("class", "input"), Attr_1.Create("placeholder", "Add an item\u2026"), Handler_1<KeyboardEvent>("keydown", (a?) =>(ev:KeyboardEvent) => ev.key=="Enter"?addTask():void 0)], newTask))as any)as Doc), ((Doc.Element("button", [Class_1("btn btn-primary"), Handler_1<MouseEvent>("click", (a?) =>(a_1?) => addTask())], [Doc.TextNode("Add")]))as Doc), ((Doc.Element("span", [Class_1("spacer")], []))as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<number, string>((n:number) => String(n)+" item(s)", tasks.LengthAsView)))as any)as Doc)]))as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<number, string>((n:number) => String(n)+" done", doneCount)))as any)as Doc)]))as Doc)]))as Doc), ((Doc.Element("ul", [Class_1("task-list")], [(((Doc.ConvertBy<DemoTask, string, any>(tasks.key, ((((t:DemoTask) =>((Doc.Element("li", [Class_1("task"), DynamicClassPred_1("is-done", t.Done.View)], [(((Doc.CheckBox([], t.Done))as any)as Doc), ((Doc.Element("span", [Class_1("task-name")], [Doc.TextNode(t.Name)]))as Doc), ((Doc.Element("button", [Class_1("icon-btn"), Attr_1.Create("title", "Remove"), Handler_1<MouseEvent>("click", (a?) =>(a_1?) => tasks.RemoveByKey(t.Name))], [Doc.TextNode("×")]))as Doc)]))as Doc))as any)as ((a:DemoTask) => Doc)), (((tasks.u0076ar.View)as any)as (() => Snap<any>))))as any)as Doc)]))as Doc)]))as Doc);
 }
 function animationDemo_1():Doc {
@@ -153,7 +157,7 @@ function formDemo_1():Doc {
   const subscribe:Var<boolean>=_c_3.Lens<DemoSettings, boolean>(settings, (s:DemoSettings) => s.Subscribe, (_1, _2) => New_12(_1.Profile, _1.Accent, _1.Volume, _2));
   const accentView:(() => Snap<string>)=accent.View;
   const settingsView:(() => Snap<DemoSettings>)=settings.View;
-  return((Doc.Element("div", [Class_1("demo")], [((Doc.Element("div", [Class_1("form-grid")], [formField_1("Display name", (((Doc.Input([Attr_1.Create("class", "input")], displayName))as any)as Doc)), formField_1("Accent", (((Doc.ColorInput([Attr_1.Create("class", "input color-input")], accent))as any)as Doc)), formField_1("Password", (((Doc.PasswordBox([Attr_1.Create("class", "input")], password))as any)as Doc)), formField_1("Sign-up date", (((Doc.DateInput([Attr_1.Create("class", "input")], date))as any)as Doc)), formField_1("Volume", ((Doc.Element("div", [Class_1("range-row")], [(((Doc.RangeInput([Class_1("range")], volume))as any)as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<number, string>((v:number) => String(v)+"%", volume.View)))as any)as Doc)]))as Doc)]))as Doc)), formField_1("Plan", (((Doc.Select<Plan>([Attr_1.Create("class", "input")], planText_1, ofArray_1([Free_1, Pro_1, Team_1]), plan))as any)as Doc)), formField_1("Notifications", ((Doc.Element("label", [Class_1("check")], [(((Doc.CheckBox([], subscribe))as any)as Doc), Doc.TextNode("Email me about updates")]))as Doc)), formField_1("Attachments", ((Doc.Element("div", [Class_1("range-row")], [(((Doc.FileInput([Class_1("file-input")], files))as any)as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<File[], string>((fs:(any)[]) => String(length_3<any>(((fs as any)as any[])))+" file(s)", files.View)))as any)as Doc)]))as Doc)]))as Doc))]))as Doc), ((Doc.Element("div", [Class_1("preview-card"), DynamicStyle_1("border-color", accentView), DynamicStyle_1("background", Map_5<string, string>((c:string) => c+"18", accentView))], [((Doc.Element("span", [Class_1("preview-accent"), DynamicStyle_1("background", accentView)], []))as Doc), ((Doc.Element("div", [], [((Doc.Element("strong", [], [(((Doc.TextView(Map_5<DemoSettings, string>((s:DemoSettings) => Trim_1((((s.Profile.DisplayName)as any)as string))==""?"Unnamed profile":s.Profile.DisplayName, settingsView)))as any)as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [(((Doc.TextView(Map2_2<DemoSettings, Plan, string>((_1, _2) => toSafe_1(planText_1(_2))+" plan · volume "+String(_1.Volume)+"% · "+toSafe_1(_1.Subscribe?"notifications on":"notifications off"), settingsView, plan.View)))as any)as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [(((Doc.TextView(Map2_2<string, string, string>((_1, _2) => _1.length===0?"No password set.":String(_1.length)+"-character password · date "+toSafe_1(_2), password.View, date.View)))as any)as Doc)]))as Doc)]))as Doc)]))as Doc)]))as Doc);
+  return((Doc.Element("div", [Class_1("demo")], [((Doc.Element("div", [Class_1("form-grid")], [formField_1("Display name", (((Doc.Input([Attr_1.Create("class", "input")], displayName))as any)as Doc)), formField_1("Accent", (((Doc.ColorInput([Attr_1.Create("class", "input color-input")], accent))as any)as Doc)), formField_1("Password", (((Doc.PasswordBox([Attr_1.Create("class", "input")], password))as any)as Doc)), formField_1("Sign-up date", (((Doc.DateInput([Attr_1.Create("class", "input")], date))as any)as Doc)), formField_1("Volume", ((Doc.Element("div", [Class_1("range-row")], [(((Doc.RangeInput([Class_1("range")], volume))as any)as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<number, string>((v:number) => String(v)+"%", volume.View)))as any)as Doc)]))as Doc)]))as Doc)), formField_1("Plan", (((Doc.Select<Plan>([Attr_1.Create("class", "input")], planText_1, ofArray_1([Free_1, Pro_1, Team_1]), plan))as any)as Doc)), formField_1("Notifications", ((Doc.Element("label", [Class_1("check")], [(((Doc.CheckBox([], subscribe))as any)as Doc), Doc.TextNode("Email me about updates")]))as Doc)), formField_1("Attachments", ((Doc.Element("div", [Class_1("range-row")], [(((Doc.FileInput([Class_1("file-input")], files))as any)as Doc), ((Doc.Element("span", [Class_1("pill")], [(((Doc.TextView(Map_5<File[], string>((fs:(any)[]) => String(fs.length)+" file(s)", files.View)))as any)as Doc)]))as Doc)]))as Doc))]))as Doc), ((Doc.Element("div", [Class_1("preview-card"), DynamicStyle_1("border-color", accentView), DynamicStyle_1("background", Map_5<string, string>((c:string) => c+"18", accentView))], [((Doc.Element("span", [Class_1("preview-accent"), DynamicStyle_1("background", accentView)], []))as Doc), ((Doc.Element("div", [], [((Doc.Element("strong", [], [(((Doc.TextView(Map_5<DemoSettings, string>((s:DemoSettings) =>((((s.Profile.DisplayName)as any)as string)).trim()==""?"Unnamed profile":s.Profile.DisplayName, settingsView)))as any)as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [(((Doc.TextView(Map2_2<DemoSettings, Plan, string>((_1, _2) => toSafe_1(planText_1(_2))+" plan · volume "+String(_1.Volume)+"% · "+toSafe_1(_1.Subscribe?"notifications on":"notifications off"), settingsView, plan.View)))as any)as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [(((Doc.TextView(Map2_2<string, string, string>((_1, _2) => _1.length===0?"No password set.":String(_1.length)+"-character password · date "+toSafe_1(_2), password.View, date.View)))as any)as Doc)]))as Doc)]))as Doc)]))as Doc)]))as Doc);
 }
 function popoverDemo_1():Doc {
   return((Doc.Element("div", [Class_1("demo")], [((Doc.Element("button", [Class_1("btn btn-primary"), Attr_1.Create("popovertarget", "demo-popover-panel"), Attr_1.Create("popovertargetaction", "toggle")], [Doc.TextNode("Toggle popover")]))as Doc), ((Doc.Element("div", [Attr_1.Create("id", "demo-popover-panel"), Attr_1.Create("popover", "auto"), Class_1("popover-card")], [((Doc.Element("h3", [], [Doc.TextNode("Native popovers")]))as Doc), ((Doc.Element("p", [], [Doc.TextNode("A top-layer element toggled declaratively with "), ((Doc.Element("code", [], [Doc.TextNode("popovertarget")]))as Doc), Doc.TextNode(".")]))as Doc)]))as Doc), ((Doc.Element("p", [Class_1("hint")], [Doc.TextNode("Click the button to open the panel; click outside it (or press Escape) to dismiss.")]))as Doc)]))as Doc);
@@ -206,24 +210,17 @@ function planText_1(p:Plan):string {
   return p.$==1?"Pro":p.$==2?"Team":"Free";
 }
 function afterUpdate_1<T0>(f:((a?:void) => T0)){
-  const f_1=() => {
-    const f_2=() => {
-      const f_3=() =>(((Return_1<T0>(f()))as any)as ((a:AsyncBody<T0>) => void));
-      return(((Bind_2<any, any>((((((FromContinuations_1<void>((ok:((a?:void) => void), a?, a_1?) => {
-        requestAnimationFrame((a_2?) => {
-          ok();
-        });
-      }))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_3 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
-    };
-    return(((Bind_2<any, any>((((((Sleep_1(50))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
-  };
-  return(((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
+  return(((Delay_1<T0>(() =>(((Bind_2<void, T0>((((Sleep_1(50))as any)as ((a:AsyncBody<void>) => void)), () =>(((Bind_2<void, T0>((((FromContinuations_1<void>((ok:((a?:void) => void), a?, a_1?) => {
+    requestAnimationFrame((a_2?) => {
+      ok();
+    });
+  }))as any)as ((a:AsyncBody<void>) => void)), () =>(((Return_1<T0>(f()))as any)as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void));
 }
 function mount_1(doc:Doc):Element {
   const host:Element=globalThis.document.createElement("div");
   globalThis.document.body.appendChild((host as Node));
   LoadLocalTemplates_1("");
-  Doc.Run(host, ((doc as any)as Doc));
+  Doc.Run(host, doc);
   return host;
 }
 function trigger_1(el:Element, eventName:string):void {
@@ -251,15 +248,15 @@ function Class_1(name:string):Attr_T {
   return ClassPred_1(name, true);
 }
 function ClassPred_1(name:string, isSet:boolean):Attr_T {
-  return((((Attr_1.A3((el:Element) => {
+  return((Attr_1.A3((el:Element) => {
     if(isSet)AddClass_1(el, name);
     else RemoveClass_1(el, name);
-  }))as Attr_T)as any)as Attr_T);
+  }))as Attr_T);
 }
 function Handler_1<T0 extends Event>(name:string, callback:((a:Element) => ((a:T0) => void))):Attr_T {
-  return((((Attr_1.A3((el:Element) => {
+  return((Attr_1.A3((el:Element) => {
     el.addEventListener(name, (o:Event) =>((((callback(el))as any)as ((a:Event) => void)))(o), false);
-  }))as Attr_T)as any)as Attr_T);
+  }))as Attr_T);
 }
 function DynamicClassPred_1(name:string, view:(() => Snap<boolean>)):Attr_T {
   return(((Dynamic_2<boolean>(view, (el:Element) =>(v:boolean) => v?AddClass_1(el, name):RemoveClass_1(el, name)))as any)as Attr_T);
@@ -274,14 +271,14 @@ function DynamicStyle_1(name:string, view:(() => Snap<string>)):Attr_T {
   return(((Dynamic_2<string>(view, (el:Element) =>(v:string) =>((el as any)).style.setProperty(name, v)))as any)as Attr_T);
 }
 function Style_1(name:string, value:string):Attr_T {
-  return((((Attr_1.A3((el:Element) => {
+  return((Attr_1.A3((el:Element) => {
     ((el as any)).style.setProperty(name, value);
-  }))as Attr_T)as any)as Attr_T);
+  }))as Attr_T);
 }
 function Prop_1<T0>(name:string, value:T0):Attr_T {
-  return((((Attr_1.A3((el:Element) => {
+  return((Attr_1.A3((el:Element) => {
     ((el as any))[name]=(value as any);
-  }))as Attr_T)as any)as Attr_T);
+  }))as Attr_T);
 }
 function DynamicProp_1<T0>(name:string, view:(() => Snap<T0>)):Attr_T {
   return(((Dynamic_2<T0>(view, (el:Element) =>(v:T0) => {
@@ -311,10 +308,10 @@ function IntValue_1(var_1:Var<CheckedInput<number>>):Attr_T {
 }
 function ValueWith_1<T0>(bind:((a:Var<T0>) => [((a:Element) => void), ((a:Element) => ((a:FSharpOption<T0>) => void)), (() => Snap<FSharpOption<T0>>)]), var_1:Var<T0>):Attr_T {
   const p:[((a:Element) => void), ((a:Element) => ((a:FSharpOption<T0>) => void)), (() => Snap<FSharpOption<T0>>)]=bind(var_1);
-  return(((AppendTree_1(((((((Attr_1.A3(p[0]))as Attr_T)as any)as Attr_T)as any)as Attr_T), (((DynamicCustom_1<FSharpOption<T0>>(p[1], p[2]))as any)as Attr_T)))as any)as Attr_T);
+  return(((AppendTree_1(((Attr_1.A3(p[0]))as Attr_T), (((DynamicCustom_1<FSharpOption<T0>>(p[1], p[2]))as any)as Attr_T)))as any)as Attr_T);
 }
 function OnAfterRender_1(callback:((a:Element) => void)):Attr_T {
-  return((((Attr_1.A4(callback))as Attr_T)as any)as Attr_T);
+  return((Attr_1.A4(callback))as Attr_T);
 }
 function DynamicCustom_1<T0>(set_2:((a:Element) => ((a:T0) => void)), view:(() => Snap<T0>)):Attr_T {
   return(((Dynamic_2<T0>(view, set_2))as any)as Attr_T);
@@ -333,7 +330,7 @@ function FailWith_1<T0>(msg:string):T0 {
 }
 function range_1<T0>(min:T0, max_2:T0):IEnumerable<T0> {
   const count:number=1+((max_2 as any)as number)-((min as any)as number);
-  return count<=0?(([]as any)as IEnumerable<T0>):init_4<T0>(((count as any)as number), (x:number) =>(((x+((min as any)as number))as any)as T0));
+  return count<=0?(([]as any)as IEnumerable<T0>):init_4<T0>(count, (x:number) =>(((x+((min as any)as number))as any)as T0));
 }
 function toStr_1(x):string {
   return x==null?"":typeof x=="boolean"?((x as any)as boolean)?"True":"False":String(x);
@@ -343,7 +340,7 @@ function KeyValue_1<T0, T1>(kvp:{K:T0,V:T1}):[T0, T1] {
 }
 function RunTests_1(tests:IEnumerable<{name:string,run:((a?:void) => void)}>):IControlBody {
   return((new RunnerControlBody(() => {
-    const e:IEnumerator_1<{name:string,run:((a?:void) => void)}>=Get_2<{name:string,run:((a?:void) => void)}>(((tests as any)as IEnumerable<{name:string,run:((a?:void) => void)}>));
+    const e:IEnumerator_1<{name:string,run:((a?:void) => void)}>=Get_2<{name:string,run:((a?:void) => void)}>(tests);
     try {
       while(e.MoveNext())
         {
@@ -390,10 +387,10 @@ function Equals_1<T0>(a:T0, b:T0):boolean {
 }
 function arrayEquals_1(a:(any)[], b:(any)[]):boolean {
   let eq:boolean, i:number;
-  if(length_3<any>(((a as any)as any[]))===length_3<any>(((b as any)as any[]))){
+  if(a.length===b.length){
     eq=true;
     i=0;
-    while(eq&&i<length_3<any>(((a as any)as any[])))
+    while(eq&&i<a.length)
       {
         !Equals_1<any>(get_1<any>(a, i), get_1<any>(b, i))?eq=false:void 0;
         i=i+1|0;
@@ -421,8 +418,8 @@ function Compare_1<T0>(a:T0, b:T0):number {
       case 2:
         if(a===null)return -1;
         else if(b===null)return 1;
-        else if("CompareTo"in(a as any))return(((((a as any)as (IComparable<T0> | number | string | boolean | bigint | Date))as any)as IComparable<T0>)).CompareTo(b);
-        else if("CompareTo0"in(a as any))return(((((a as any)as (IComparable_1 | number | string | boolean | bigint | Date))as any)as IComparable_1)).CompareTo0((b as any));
+        else if("CompareTo"in(a as any))return(((a as any)as IComparable<T0>)).CompareTo(b);
+        else if("CompareTo0"in(a as any))return(((a as any)as IComparable_1)).CompareTo0((b as any));
         else if((a as any)instanceof Array&&(b as any)instanceof Array)return compareArrays_1(((a as any)as (any)[]), ((b as any)as (any)[]));
         else if((a as any)instanceof Date&&(b as any)instanceof Date)return compareDates_1((a as any), (b as any));
         else if(typeof((a as any)).comparedTo=="function"&&typeof((b as any)).comparedTo=="function")return((a as any)).comparedTo((b as any));
@@ -455,7 +452,7 @@ function hashString_1(s:string):number {
 }
 function hashArray_1(o:(any)[]):number {
   let h:number=-34948909;
-  for(let i=0, _1=length_3<any>(((o as any)as any[]))-1|0;i<=_1;i++)h=hashMix_1(h, Hash_1<any>(get_1<any>(o, i)));
+  for(let i=0, _1=o.length-1|0;i<=_1;i++)h=hashMix_1(h, Hash_1<any>(get_1<any>(o, i)));
   return h;
 }
 function hashObject_1(o):number {
@@ -472,12 +469,12 @@ function hashObject_1(o):number {
 }
 function compareArrays_1(a:(any)[], b:(any)[]):number {
   let cmp:number, i:number;
-  if(length_3<any>(((a as any)as any[]))<length_3<any>(((b as any)as any[])))return -1;
-  else if(length_3<any>(((a as any)as any[]))>length_3<any>(((b as any)as any[])))return 1;
+  if(a.length<b.length)return -1;
+  else if(a.length>b.length)return 1;
   else {
     cmp=0;
     i=0;
-    while(cmp===0&&i<length_3<any>(((a as any)as any[])))
+    while(cmp===0&&i<a.length)
       {
         cmp=Compare_1<any>(get_1<any>(a, i), get_1<any>(b, i));
         i=i+1|0;
@@ -512,7 +509,7 @@ function set_LocalTemplatesLoaded_1(_1:boolean):void {
 }
 function LoadNestedTemplates_1(root:Element, baseName:string):void {
   const loadedTpls:Dictionary<string, Element>=LoadedTemplateFile_1(baseName);
-  const rawTpls:Dictionary<string, Element>=new Dictionary<string, Element>("New");
+  const rawTpls=new Dictionary<string, Element>("New");
   const wsTemplates:NodeList=root.querySelectorAll("[ws-template]");
   for(let i=0, _1=wsTemplates.length-1|0;i<=_1;i++){
     const node=wsTemplates[i];
@@ -537,7 +534,7 @@ function LoadNestedTemplates_1(root:Element, baseName:string):void {
     const node_3=html5TemplateBasedTemplates_1[i_3];
     rawTpls.set_Item((((node_3 as any)as HTMLTemplateElement)).getAttribute("name").toLowerCase(), FakeRootFromHTMLTemplate_1(((node_3 as any)as HTMLTemplateElement)));
   }
-  const instantiated:HashSet<string>=new HashSet<string>("New");
+  const instantiated=new HashSet<string>("New");
   function prepareTemplate(name_2:string){
     if(!loadedTpls.ContainsKey(name_2)){
       let o:Element=null;
@@ -565,7 +562,7 @@ function LoadedTemplateFile_1(name:string):Dictionary<string, Element> {
   }}), o]as [boolean, Dictionary<string, Element>]);
   if(m[0])return m[1];
   else {
-    const d:Dictionary<string, Element>=new Dictionary<string, Element>("New");
+    const d=new Dictionary<string, Element>("New");
     LoadedTemplates_1().set_Item(name, d);
     return d;
   }
@@ -606,7 +603,7 @@ function FakeRootFromHTMLTemplate_1(parent:HTMLTemplateElement):Element {
   return fakeroot;
 }
 function PrepareTemplateStrict_1(baseName:string, name:FSharpOption<string>, fakeroot:Element, prepareLocalTemplate:FSharpOption<((a:string) => void)>):void {
-  const processedHTML5Templates:HashSet<Node>=new HashSet<Node>("New");
+  const processedHTML5Templates=new HashSet<Node>("New");
   function recF(recI, _1){
     while(true)
       switch(recI){
@@ -633,8 +630,8 @@ function PrepareTemplateStrict_1(baseName:string, name:FSharpOption<string>, fak
             else {
               const t:Element=d.Item(instName);
               const instance=t.cloneNode(true);
-              const usedHoles:HashSet<string>=new HashSet<string>("New");
-              const mappings:Dictionary<string, string>=new Dictionary<string, string>("New");
+              const usedHoles=new HashSet<string>("New");
+              const mappings=new Dictionary<string, string>("New");
               const attrs:NamedNodeMap=_1.attributes;
               for(let i=0, _2=attrs.length-1|0;i<=_2;i++){
                 const name_3:string=attrs.item(i).name.toLowerCase();
@@ -799,8 +796,8 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
   const updates:((() => Snap<void>))[]=[];
   const attrs:([Element, Dyn])[]=[];
   const afterRender:(((a:Element) => void))[]=[];
-  const fw:Dictionary<string, TemplateHole>=new Dictionary<string, TemplateHole>("New");
-  const e:IEnumerator_1<TemplateHole>=Get_2<TemplateHole>(((fillWith as any)as IEnumerable<TemplateHole>));
+  const fw=new Dictionary<string, TemplateHole>("New");
+  const e:IEnumerator_1<TemplateHole>=Get_2<TemplateHole>(fillWith);
   try {
     while(e.MoveNext())
       {
@@ -903,7 +900,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
   });
   foreachNotPreserved_1(el, "[ws-on]", (e_1:Element) => {
     addAttr(e_1, Attr_1.Concat(((choose_1<string, Attr_T>((x_1:string) => {
-      const a:string[]=SplitChars_1(((x_1 as any)as string), [":"], 1);
+      const a:string[]=SplitChars_1(x_1, [":"], 1);
       let o:TemplateHole=null;
       const m:[boolean, TemplateHole]=([fw.TryGetValue(get_1<string>(a, 1), {get:() => o, set:(v:TemplateHole) => {
         o=v;
@@ -957,7 +954,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
           const var_1:Var<FSharpOption<Element>>=(((th as any)as VarDomElement)).Value;
           e_1.removeAttribute("ws-dom");
           toWatch=e_1;
-          const mo:MutationObserver=new MutationObserver((_4, mo_1:MutationObserver) => {
+          const mo=new MutationObserver((_4, mo_1:MutationObserver) => {
             iter_3<MutationRecord>((mr:MutationRecord) => {
               mr.removedNodes.forEach(CreateFuncWithArgs((_5) => _5[0]===toWatch&&mr.addedNodes.length!==1?(var_1.SetFinal(null),mo_1.disconnect()):void 0), null);
             }, _4);
@@ -982,7 +979,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
     });
   };
   foreachNotPreserved_1(el, "[ws-attr-holes]", (e_1:Element) => {
-    const re:RegExp=new RegExp(TextHoleRE_1(), "g");
+    const re=new RegExp(TextHoleRE_1(), "g");
     const holeAttrs:string[]=SplitChars_1((((e_1.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
     e_1.removeAttribute("ws-attr-holes");
     for(let i=0, _5=holeAttrs.length-1|0;i<=_5;i++){
@@ -1050,7 +1047,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
     }, afterRender);
   }))as FSharpOption<((a:Element) => void)>);
   const _2=els;
-  const _3=!Equals_1<((Node | DocNode))[]>(els, null)&&els.length===1&&(get_1<(Node | DocNode)>(els, 0)instanceof Node&&((((get_1<(Node | DocNode)>(els, 0))as any)as Node)instanceof Element&&(_1=(((((get_1<(Node | DocNode)>(els, 0))as any)as Node)as any)as Element),true)))?((Some_1<Element>(_1))as FSharpOption<Element>):null;
+  const _3=!Equals_1<((Node | DocNode))[]>(els, null)&&els.length===1&&(get_1<(Node | DocNode)>(els, 0)instanceof Node&&((((get_1<(Node | DocNode)>(els, 0))as any)as Node)instanceof Element&&(_1=(((get_1<(Node | DocNode)>(els, 0))as any)as Element),true)))?((Some_1<Element>(_1))as FSharpOption<Element>):null;
   return([DeleteEmptyFields(({
     Els:_2, 
     Dirty:true, 
@@ -1204,7 +1201,7 @@ class Doc extends Object_1 {
     }), false);
     return Elt_1.New_1(el, (((AppendTree_1((((OnAfterRender_1((el_1:Element) => {
       setSelectedItem(el_1, current.Get());
-    }))as any)as Attr_T), (((((AppendTree_1(((selectedItemAttr as any)as Attr_T), (((Attr_1.Concat(attrs))as any)as Attr_T)))as any)as Attr_T)as any)as Attr_T)))as any)as Attr_T), ((optionElements((options as [FSharpList<T0>])))as Doc));
+    }))as any)as Attr_T), (((AppendTree_1(selectedItemAttr, (((Attr_1.Concat(attrs))as any)as Attr_T)))as any)as Attr_T)))as any)as Attr_T), ((optionElements((options as [FSharpList<T0>])))as Doc));
   }
   static RunBefore(rdelim:Node, doc:Doc):void {
     const ldelim:Text=globalThis.document.createTextNode("");
@@ -1236,9 +1233,9 @@ class Doc extends Object_1 {
       const y:FSharpList<T0>=((l as FSharpList<T0>)).$1;
       return Equals_1<FSharpList<T0>>(x, y)?null:((Some_1<FSharpList<T0>>(y))as FSharpOption<FSharpList<T0>>);
     }), false);
-    return Elt_1.New_1(el, (((AppendTree_1((((Attr_1.Create("multiple", ""))as any)as Attr_T), (((((AppendTree_1((((OnAfterRender_1((el_1:Element) => {
+    return Elt_1.New_1(el, (((AppendTree_1((((Attr_1.Create("multiple", ""))as any)as Attr_T), (((AppendTree_1((((OnAfterRender_1((el_1:Element) => {
       setSelectedItem(el_1, current.Get());
-    }))as any)as Attr_T), (((((AppendTree_1(((selectedItemAttr as any)as Attr_T), (((Attr_1.Concat(attrs))as any)as Attr_T)))as any)as Attr_T)as any)as Attr_T)))as any)as Attr_T)as any)as Attr_T)))as any)as Attr_T), ((optionElements((options as [FSharpList<T0>])))as Doc));
+    }))as any)as Attr_T), (((AppendTree_1(selectedItemAttr, (((Attr_1.Concat(attrs))as any)as Attr_T)))as any)as Attr_T)))as any)as Attr_T)))as any)as Attr_T), ((optionElements((options as [FSharpList<T0>])))as Doc));
   }
   static Flatten<T0 extends IEnumerable<Doc>>(view:(() => Snap<T0>)):Doc {
     return Doc.EmbedView(Map_5<T0, Doc>((x:T0) => Doc.Concat((x as IEnumerable<Doc>)), view));
@@ -1271,7 +1268,7 @@ class Doc extends Object_1 {
 }
 function NewFromSeq_1<T0>(fields:IEnumerable<[string, any]>):T0 {
   const r:any={};
-  const e:IEnumerator_1<[string, any]>=Get_2<[string, any]>(((fields as any)as IEnumerable<[string, any]>));
+  const e:IEnumerator_1<[string, any]>=Get_2<[string, any]>(fields);
   try {
     while(e.MoveNext())
       {
@@ -1304,9 +1301,9 @@ interface A4 {
 type Attr_T = (Attr_1 & (null | A1 | A2 | A3 | A4))
 class Attr_1 {
   static Create(name:string, value:string):Attr_T {
-    return((((Attr_1.A3((el:Element) => {
+    return((Attr_1.A3((el:Element) => {
       el.setAttribute(name, value);
-    }))as Attr_T)as any)as Attr_T);
+    }))as Attr_T);
   }
   static Concat(xs:IEnumerable<Attr_T>):Attr_T {
     const x=ofSeqNonCopying_1<Attr_T>(xs);
@@ -1322,9 +1319,9 @@ class Attr_1 {
     return Create_6(Attr_1, {$:4, $0:onAfterRender});
   }
   static HandlerImpl<T0 extends Event>(event:string, q):Attr_T {
-    return((((Attr_1.A3((el:Element) => {
+    return((Attr_1.A3((el:Element) => {
       el.addEventListener(event, (o:Event) =>((((q as any)as ((a:Element) => ((a:Event) => void))))(el))(o), false);
-    }))as Attr_T)as any)as Attr_T);
+    }))as Attr_T);
   }
   static A2(Item1:Attr_T, Item2:Attr_T):Attr_T {
     return Create_6(Attr_1, {
@@ -1369,7 +1366,7 @@ let _c_1=Lazy((_i) => {
       requestAnimationFrame(f);
       const _1=Doc.Element("div", [Class_1("metrics")], [((Doc.Element("div", [Class_1("metric")], [((Doc.Element("span", [Class_1("metric-label")], [Doc.TextNode("Frame")]))as Doc), ((Doc.Element("span", [Class_1("metric-value")], [Doc.TextView(Map_5<T, string>((t:T) => String(t.i), v.View))]))as Doc)]))as Doc), ((Doc.Element("div", [Class_1("metric")], [((Doc.Element("span", [Class_1("metric-label")], [Doc.TextNode("Started")]))as Doc), ((Doc.Element("span", [Class_1("metric-value")], [Doc.TextView(Map_5<T, string>((t:T) => t.n.toFixed(1), v.View))]))as Doc)]))as Doc), ((Doc.Element("div", [Class_1("metric")], [((Doc.Element("span", [Class_1("metric-label")], [Doc.TextNode("Last frame")]))as Doc), ((Doc.Element("span", [Class_1("metric-value")], [Doc.TextView(Map_5<T, string>((t:T) => t.d.toFixed(1)+" ms", v.View))]))as Doc)]))as Doc), ((Doc.Element("div", [Style_1("display", "none")], [Doc.TextView(unchanging.View)]))as Doc)]);
       LoadLocalTemplates_1("");
-      Doc.RunById("stresstest", (((_1 as Doc)as any)as Doc));
+      Doc.RunById("stresstest", (_1 as Doc));
       const _2:TestCategoryBuilder=TestCategory_2("Var");
       const s={name:_2.name, run:() => {
         Test_1("Create").Run<[Var<number>, Var<string>]>(Runner_1.Yield<[Var<number>, Var<string>]>(([_c_3.Create_1<number>(1), _c_3.Create_1<string>("a")]as [Var<number>, Var<string>])).Expect((t?) => 0));
@@ -1414,8 +1411,7 @@ let _c_1=Lazy((_i) => {
       const s_1={name:_3.name, run:() => {
         Test_1("Const").Run<((a:AsyncBody<number>) => void)>(Runner_1.Yield<((a:AsyncBody<number>) => void)>(GetAsync_1(Const_3<number>(12))).EqualAsync<number>((v_2) => v_2, (v_2?) => 12));
         const _11:TestBuilder=Test_1("ConstAsync");
-        const f_1=() =>(((Return_1<number>(86))as any)as ((a:AsyncBody<number>) => void));
-        const a:any=(((Delay_1<any>((_33, _34) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
+        const a:any=(((Delay_1<number>(() =>(((Return_1<number>(86))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void));
         _11.Run<[((a:AsyncBody<number>) => void), ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[((a:AsyncBody<number>) => void), ((a:AsyncBody<number>) => void)]>(([a, GetAsync_1(ConstAsync_1<number>(a))]as [any, any])).EqualAsync<number>((t:[any, any]) => t[1], (t?) => 86));
         const _12:TestBuilder=Test_1("FromVar");
         const rv:Var<number>=_c_3.Create_1<number>(38);
@@ -1468,13 +1464,10 @@ let _c_1=Lazy((_i) => {
         const _16:TestBuilder=Test_1("MapAsync");
         const count_3=[0];
         const rv_4:Var<number>=_c_3.Create_1<number>(11);
-        _16.Run<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>(([(count_3 as [number]), rv_4, GetAsync_1(MapAsync_3<number, number>((x:number) => {
-          const f_2=() => {
-            ((count_3 as [number]))[0]=((count_3 as [number]))[0]+1|0;
-            return(((Return_1<number>(Math.imul(x, 43)))as any)as ((a:AsyncBody<number>) => void));
-          };
-          return(((Delay_1<any>((_33, _34) =>((((f_2 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
-        }, rv_4.View))]as [[number], Var<number>, any])).EqualMsgAsync<number>((t:[[number], Var<number>, any]) => t[2], (t?) => Math.imul(11, 43), "initial").For<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[[number], Var<number>, any]) => {
+        _16.Run<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>(([(count_3 as [number]), rv_4, GetAsync_1(MapAsync_3<number, number>((x:number) =>(((Delay_1<number>(() => {
+          ((count_3 as [number]))[0]=((count_3 as [number]))[0]+1|0;
+          return(((Return_1<number>(Math.imul(x, 43)))as any)as ((a:AsyncBody<number>) => void));
+        }))as any)as ((a:AsyncBody<number>) => void)), rv_4.View))]as [[number], Var<number>, any])).EqualMsgAsync<number>((t:[[number], Var<number>, any]) => t[2], (t?) => Math.imul(11, 43), "initial").For<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[[number], Var<number>, any]) => {
           const rv_7:Var<number>=a_1[1];
           rv_7.Set(45);
           return Runner_1.Yield<[[number], Var<number>, ((a:AsyncBody<number>) => void)]>(([a_1[0], rv_7, a_1[2]]as [[number], Var<number>, any]));
@@ -1499,13 +1492,10 @@ let _c_1=Lazy((_i) => {
         const count_5=[0];
         const rv1_1:Var<number>=_c_3.Create_1<number>(36);
         const rv2_1:Var<number>=_c_3.Create_1<number>(22);
-        _18.Run<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>(([(count_5 as [number]), rv1_1, rv2_1, GetAsync_1(MapAsync2_1<number, number, number>((_33, _34) => {
-          const f_2=() => {
-            ((count_5 as [number]))[0]=((count_5 as [number]))[0]+1|0;
-            return(((Return_1<number>(_33-_34|0))as any)as ((a:AsyncBody<number>) => void));
-          };
-          return(((Delay_1<any>((_35, _36) =>((((f_2 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_35))(_36)))as any)as ((a:AsyncBody<number>) => void));
-        }, rv1_1.View, rv2_1.View))]as [[number], Var<number>, Var<number>, any])).EqualMsgAsync<number>((t:[[number], Var<number>, Var<number>, any]) => t[3], (t?) =>(36 as any)-22|0, "initial").For<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[[number], Var<number>, Var<number>, any]) => {
+        _18.Run<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>(([(count_5 as [number]), rv1_1, rv2_1, GetAsync_1(MapAsync2_1<number, number, number>((_33, _34) =>(((Delay_1<number>(() => {
+          ((count_5 as [number]))[0]=((count_5 as [number]))[0]+1|0;
+          return(((Return_1<number>(_33-_34|0))as any)as ((a:AsyncBody<number>) => void));
+        }))as any)as ((a:AsyncBody<number>) => void)), rv1_1.View, rv2_1.View))]as [[number], Var<number>, Var<number>, any])).EqualMsgAsync<number>((t:[[number], Var<number>, Var<number>, any]) => t[3], (t?) =>(36 as any)-22|0, "initial").For<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[[number], Var<number>, Var<number>, any]) => {
           const rv1_8:Var<number>=a_1[1];
           rv1_8.Set(82);
           return Runner_1.Yield<[[number], Var<number>, Var<number>, ((a:AsyncBody<number>) => void)]>(([a_1[0], rv1_8, a_1[2], a_1[3]]as [[number], Var<number>, Var<number>, any]));
@@ -1734,13 +1724,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1]]as [Var<number>, any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any]) => t[1], (t?) => 84, "after set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any]) => {
           const rv_7:Var<number>=a_1[0];
-          const v_2:(() => Snap<number>)=MapAsync_3<number, number>((x:number) => {
-            const f_2=() => {
-              const f_3=() =>(((Return_1<number>(x))as any)as ((a:AsyncBody<number>) => void));
-              return(((Bind_2<any, any>((((((Sleep_1(100))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_33, _34) =>((((f_3 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
-            };
-            return(((Delay_1<any>((_33, _34) =>((((f_2 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
-          }, rv_7.View);
+          const v_2:(() => Snap<number>)=MapAsync_3<number, number>((x:number) =>(((Delay_1<number>(() =>(((Bind_2<void, number>((((Sleep_1(100))as any)as ((a:AsyncBody<void>) => void)), () =>(((Return_1<number>(x))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void)), rv_7.View);
           return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1], v_2, (((FromContinuations_1<number>((ok:((a:number) => void), a_2?, a_3?) => Get_3<number>(ok, v_2)))as any)as ((a:AsyncBody<number>) => void))]as [Var<number>, any, (() => Snap<number>), any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any, (() => Snap<number>), any]) => t[3], (t?) => 84, "async before set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any, (() => Snap<number>), any]) => {
           const rv_7:Var<number>=a_1[0];
@@ -1755,13 +1739,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1]]as [Var<number>, any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any]) => t[1], (t?) => 62, "after set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any]) => {
           const rv_7:Var<number>=a_1[0];
-          const v_2:(() => Snap<number>)=MapAsync_3<number, number>((x:number) => {
-            const f_2=() => {
-              const f_3=() =>(((Return_1<number>(x))as any)as ((a:AsyncBody<number>) => void));
-              return(((Bind_2<any, any>((((((Sleep_1(100))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_33, _34) =>((((f_3 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
-            };
-            return(((Delay_1<any>((_33, _34) =>((((f_2 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_33))(_34)))as any)as ((a:AsyncBody<number>) => void));
-          }, rv_7.View);
+          const v_2:(() => Snap<number>)=MapAsync_3<number, number>((x:number) =>(((Delay_1<number>(() =>(((Bind_2<void, number>((((Sleep_1(100))as any)as ((a:AsyncBody<void>) => void)), () =>(((Return_1<number>(x))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void)), rv_7.View);
           return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1], v_2, GetAsync_1<number>(v_2)]as [Var<number>, any, (() => Snap<number>), any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any, (() => Snap<number>), any]) => t[3], (t?) => 62, "async before set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any, (() => Snap<number>), any]) => {
           const rv_7:Var<number>=a_1[0];
@@ -1782,14 +1760,14 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[(() => Snap<number>), (() => Snap<string>), (() => Snap<number>), (() => Snap<string>), (() => Snap<string>)]>(([vconst, vmap, a_1[2], vmap2, Apply_1<number, string>(Map2_2<string, string, ((a:number) => string)>((_33, _34) =>(_35) => _33+"d"+_34+"e"+String(_35), vmap2, vmap), vconst)]as [(() => Snap<number>), (() => Snap<string>), (() => Snap<number>), (() => Snap<string>), (() => Snap<string>)]));
         }).EqualMsgAsync<string>((t:[(() => Snap<number>), (() => Snap<string>), (() => Snap<number>), (() => Snap<string>), (() => Snap<string>)]) => GetAsync_1<string>(t[4]), (t?) =>"12cb12db12e12", "Apply"));
         const _29:TestBuilder=Test_1("WithInit");
-        const e:FSharpEvent<string>=new FSharpEvent<string>();
+        const e=new FSharpEvent<string>();
         _29.Run<[FSharpEvent<string>, (() => Snap<string>)]>(Runner_1.Yield<[FSharpEvent<string>, (() => Snap<string>)]>(([e, WithInit_2<string>("waiting", ConstAsync_1((((AwaitEvent_1<any>(((e.event)as any), null))as any)as ((a:AsyncBody<string>) => void))))]as [FSharpEvent<string>, (() => Snap<string>)])).EqualMsgAsync<string>((t:[FSharpEvent<string>, (() => Snap<string>)]) => GetAsync_1<string>(t[1]), (t?) =>"waiting", "Initial value").For<[FSharpEvent<string>, (() => Snap<string>)]>((a_1:[FSharpEvent<string>, (() => Snap<string>)]) => {
           const e_2:FSharpEvent<string>=a_1[0];
           e_2.event.Trigger("done");
           return Runner_1.Yield<[FSharpEvent<string>, (() => Snap<string>)]>(([e_2, a_1[1]]as [FSharpEvent<string>, (() => Snap<string>)]));
         }).EqualMsgAsync<string>((t:[FSharpEvent<string>, (() => Snap<string>)]) => GetAsync_1<string>(t[1]), (t?) =>"done", "Value after waiting"));
         const _30:TestBuilder=Test_1("WithInitOption");
-        const e_1:FSharpEvent<string>=new FSharpEvent<string>();
+        const e_1=new FSharpEvent<string>();
         _30.Run<[FSharpEvent<string>, (() => Snap<FSharpOption<string>>)]>(Runner_1.Yield<[FSharpEvent<string>, (() => Snap<FSharpOption<string>>)]>(([e_1, WithInitOption_2(ConstAsync_1((((AwaitEvent_1<any>(((e_1.event)as any), null))as any)as ((a:AsyncBody<string>) => void))))]as [FSharpEvent<string>, (() => Snap<FSharpOption<string>>)])).EqualMsgAsync<FSharpOption<string>>((t:[FSharpEvent<string>, (() => Snap<FSharpOption<string>>)]) => GetAsync_1<FSharpOption<string>>(t[1]), (t?) => null, "Initial value").For<[FSharpEvent<string>, (() => Snap<FSharpOption<string>>)]>((a_1:[FSharpEvent<string>, (() => Snap<FSharpOption<string>>)]) => {
           const e_2:FSharpEvent<string>=a_1[0];
           e_2.event.Trigger("done");
@@ -1804,8 +1782,8 @@ let _c_1=Lazy((_i) => {
           get2D_1<Var<(() => Snap<number>)>>(sheet, i_1, 0).Set(Join_2(get2D_1<Var<(() => Snap<number>)>>(sheet, i_1-1|0, 0).View));
           for(let j_1=1, _34=n-1|0;j_1<=_34;j_1++){
             const j:number=j_1;
-            const set_2=(f_2:((a:number) => ((a:number) => number))) => {
-              get2D_1<Var<(() => Snap<number>)>>(sheet, i, j).Set(Map2_2<number, number, number>((_35, _36) =>(f_2(_35))(_36), Join_2(get2D_1<Var<(() => Snap<number>)>>(sheet, i-1|0, j).View), Join_2(get2D_1<Var<(() => Snap<number>)>>(sheet, i, j-1|0).View)));
+            const set_2=(f_1:((a:number) => ((a:number) => number))) => {
+              get2D_1<Var<(() => Snap<number>)>>(sheet, i, j).Set(Map2_2<number, number, number>((_35, _36) =>(f_1(_35))(_36), Join_2(get2D_1<Var<(() => Snap<number>)>>(sheet, i-1|0, j).View), Join_2(get2D_1<Var<(() => Snap<number>)>>(sheet, i, j-1|0).View)));
             };
             if(i_1===100&&j_1===100)set_2((a_1:number) =>(b:number) => {
               console.log("calculating value at (100, 100)");
@@ -1902,7 +1880,7 @@ let _c_1=Lazy((_i) => {
         const child=Doc.BindView<string>(((((value_1:string) =>((Doc.Element("div", [], [Doc.TextNode(value_1)]))as Doc))as any)as ((a:string) => Doc)), value.View);
         const _12=NamedTemplate_1("local", ((Some_1<string>("movedfragment"))as FSharpOption<string>), [((new Elt("child", ((child as any)as Doc)))as TemplateHole)]);
         LoadLocalTemplates_1("");
-        Doc.Run(host, ((((_12 as any)as Doc)as any)as Doc));
+        Doc.Run(host, ((_12 as any)as Doc));
         _11.Run<any>(Runner_1.Yield<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>(([value, host, ((child as any)as Doc), afterUpdate_1<string>(() => host.textContent)]as [Var<string>, Element, Doc, any])).EqualMsgAsync<string>((t:[Var<string>, Element, Doc, any]) => t[3], (t?) =>"beforefirstafter", "initial fragment contents").For<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>((a:[Var<string>, Element, Doc, any]) => {
           const value_1:Var<string>=a[0];
           value_1.Set("second");
@@ -1912,26 +1890,26 @@ let _c_1=Lazy((_i) => {
           host_1.parentNode.removeChild((host_1 as Node));
           return Runner_1.Zero<any>();
         }));
-        Test_1("Class").Run<Elt_1>(Runner_1.Yield<Elt_1>(Doc.Element("div", [Attr_1.Create("class", "overridden1"), Class_1("overridden2"), Attr_1.Create("class", "base1 base2"), Class_1("extra1"), Class_1("extra2 extra3")], [])).IsFalseMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("overridden1"), "overridden1").IsFalseMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("overridden2"), "overridden2").IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("base1"), "base1").IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("base2"), "base2").IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra1"), "extra1").IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra2"), "extra2").IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra3"), "extra3").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra1 extra2 extra3", "full initial").For<Elt_1>((a:Elt_1) => {
-          AddClass_1((((a as any)as Elt_1)).elt, "extra4");
+        Test_1("Class").Run<Elt_1>(Runner_1.Yield<Elt_1>(Doc.Element("div", [Attr_1.Create("class", "overridden1"), Class_1("overridden2"), Attr_1.Create("class", "base1 base2"), Class_1("extra1"), Class_1("extra2 extra3")], [])).IsFalseMsg((elt:Elt_1) => elt.HasClass("overridden1"), "overridden1").IsFalseMsg((elt:Elt_1) => elt.HasClass("overridden2"), "overridden2").IsTrueMsg((elt:Elt_1) => elt.HasClass("base1"), "base1").IsTrueMsg((elt:Elt_1) => elt.HasClass("base2"), "base2").IsTrueMsg((elt:Elt_1) => elt.HasClass("extra1"), "extra1").IsTrueMsg((elt:Elt_1) => elt.HasClass("extra2"), "extra2").IsTrueMsg((elt:Elt_1) => elt.HasClass("extra3"), "extra3").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra1 extra2 extra3", "full initial").For<Elt_1>((a:Elt_1) => {
+          AddClass_1(a.elt, "extra4");
           return Runner_1.Yield<Elt_1>(a);
-        }).IsTrueMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra4"), "extra4").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra1 extra2 extra3 extra4", "after AddClass").For<Elt_1>((a:Elt_1) => {
-          AddClass_1((((a as any)as Elt_1)).elt, "extra4");
+        }).IsTrueMsg((elt:Elt_1) => elt.HasClass("extra4"), "extra4").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra1 extra2 extra3 extra4", "after AddClass").For<Elt_1>((a:Elt_1) => {
+          AddClass_1(a.elt, "extra4");
           return Runner_1.Yield<Elt_1>(a);
         }).EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra1 extra2 extra3 extra4", "after double AddClass").For<Elt_1>((a:Elt_1) => {
-          RemoveClass_1((((a as any)as Elt_1)).elt, "extra1");
+          RemoveClass_1(a.elt, "extra1");
           return Runner_1.Yield<Elt_1>(a);
-        }).IsFalseMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra1"), "remove extra1").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra2 extra3 extra4", "after remove extra1").For<Elt_1>((a:Elt_1) => {
-          RemoveClass_1((((a as any)as Elt_1)).elt, "extra4");
+        }).IsFalseMsg((elt:Elt_1) => elt.HasClass("extra1"), "remove extra1").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra2 extra3 extra4", "after remove extra1").For<Elt_1>((a:Elt_1) => {
+          RemoveClass_1(a.elt, "extra4");
           return Runner_1.Yield<Elt_1>(a);
-        }).IsFalseMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("extra4"), "remove extra4").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra2 extra3", "after remove extra4").For<Elt_1>((a:Elt_1) => {
-          RemoveClass_1((((a as any)as Elt_1)).elt, "base1");
+        }).IsFalseMsg((elt:Elt_1) => elt.HasClass("extra4"), "remove extra4").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base1 base2 extra2 extra3", "after remove extra4").For<Elt_1>((a:Elt_1) => {
+          RemoveClass_1(a.elt, "base1");
           return Runner_1.Yield<Elt_1>(a);
-        }).IsFalseMsg((elt:Elt_1) =>(((elt as any)as Elt_1)).HasClass("base1"), "remove base1").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base2 extra2 extra3", "after remove base1").For<Elt_1>((a?) => Runner_1.Yield<Elt_1>(Doc.Element("div", [Attr_1.Create("class", "cls1 cls2 cls2 cls3 cls3")], []))).EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"cls1 cls2 cls2 cls3 cls3", "initial with duplicate").For<Elt_1>((a:Elt_1) => {
-          RemoveClass_1((((a as any)as Elt_1)).elt, "cls2");
+        }).IsFalseMsg((elt:Elt_1) => elt.HasClass("base1"), "remove base1").EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"base2 extra2 extra3", "after remove base1").For<Elt_1>((a?) => Runner_1.Yield<Elt_1>(Doc.Element("div", [Attr_1.Create("class", "cls1 cls2 cls2 cls3 cls3")], []))).EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"cls1 cls2 cls2 cls3 cls3", "initial with duplicate").For<Elt_1>((a:Elt_1) => {
+          RemoveClass_1(a.elt, "cls2");
           return Runner_1.Yield<Elt_1>(a);
         }).EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"cls1 cls3 cls3", "remove duplicate").For<Elt_1>((a:Elt_1) => {
-          RemoveClass_1((((a as any)as Elt_1)).elt, "cls3");
+          RemoveClass_1(a.elt, "cls3");
           return Runner_1.Yield<Elt_1>(a);
         }).EqualMsg<string>((elt:Elt_1) => elt.elt.className, (elt?) =>"cls1", "remove duplicate in final position"));
       }};
@@ -1944,17 +1922,17 @@ let _c_1=Lazy((_i) => {
         const inp=Doc.Input([], rv);
         _11.Run<any>(Runner_1.Yield<[Var<string>, Elt_1, Element]>(([rv, ((inp as any)as Elt_1), mount_1((((inp as any)as Elt_1)as Doc))]as [Var<string>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<string>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"initial", "initial value rendered").For<[Var<string>, Elt_1, Element]>((a:[Var<string>, Elt_1, Element]) => {
           const rv_10:Var<string>=a[0];
           rv_10.Set("set from var");
           return Runner_1.Yield<[Var<string>, Elt_1, Element]>(([rv_10, a[1], a[2]]as [Var<string>, Elt_1, Element]));
         }).EqualMsgAsync<string>((t:[Var<string>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"set from var", "var change updates input").For<[Var<string>, Elt_1, Element]>((a:[Var<string>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("typed");
+          inp_5.SetValue("typed");
           trigger_1(inp_5.elt, "input");
           return Runner_1.Yield<[Var<string>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<string>, Elt_1, Element]));
         }).EqualMsg<string>((t:[Var<string>, Elt_1, Element]) => t[0].Get(), (t?) =>"typed", "input event updates var").For<any>((a:[Var<string>, Elt_1, Element]) => {
@@ -1966,10 +1944,10 @@ let _c_1=Lazy((_i) => {
         const inp_1=Doc.InputArea([], rv_1);
         _12.Run<any>(Runner_1.Yield<[Var<string>, Elt_1, Element]>(([rv_1, ((inp_1 as any)as Elt_1), mount_1((((inp_1 as any)as Elt_1)as Doc))]as [Var<string>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<string>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"initial", "initial value rendered").For<[Var<string>, Elt_1, Element]>((a:[Var<string>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("line1\nline2");
+          inp_5.SetValue("line1\nline2");
           trigger_1(inp_5.elt, "change");
           return Runner_1.Yield<[Var<string>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<string>, Elt_1, Element]));
         }).EqualMsg<string>((t:[Var<string>, Elt_1, Element]) => t[0].Get(), (t?) =>"line1\nline2", "change event updates var").For<any>((a:[Var<string>, Elt_1, Element]) => {
@@ -1981,15 +1959,15 @@ let _c_1=Lazy((_i) => {
         const inp_2=Doc.IntInput([], rv_2);
         _13.Run<any>(Runner_1.Yield<[Var<CheckedInput<number>>, Elt_1, Element]>(([rv_2, ((inp_2 as any)as Elt_1), mount_1((((inp_2 as any)as Elt_1)as Doc))]as [Var<CheckedInput<number>>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<CheckedInput<number>>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"42", "initial value rendered").For<[Var<CheckedInput<number>>, Elt_1, Element]>((a:[Var<CheckedInput<number>>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("17");
+          inp_5.SetValue("17");
           trigger_1(inp_5.elt, "input");
           return Runner_1.Yield<[Var<CheckedInput<number>>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<CheckedInput<number>>, Elt_1, Element]));
         }).EqualMsg<CheckedInput<number>>((t:[Var<CheckedInput<number>>, Elt_1, Element]) => t[0].Get(), (t?) =>((CheckedInput_1.Valid<number>(17, "17"))as CheckedInput<number>), "valid number parsed").For<[Var<CheckedInput<number>>, Elt_1, Element]>((a:[Var<CheckedInput<number>>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("");
+          inp_5.SetValue("");
           trigger_1(inp_5.elt, "input");
           return Runner_1.Yield<[Var<CheckedInput<number>>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<CheckedInput<number>>, Elt_1, Element]));
         }).EqualMsg<CheckedInput<number>>((t:[Var<CheckedInput<number>>, Elt_1, Element]) => t[0].Get(), (t?) =>((CheckedInput_1.Blank<number>(""))as CheckedInput<number>), "blank input").For<[Var<CheckedInput<number>>, Elt_1, Element]>((a:[Var<CheckedInput<number>>, Elt_1, Element]) => {
@@ -1998,7 +1976,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<CheckedInput<number>>, Elt_1, Element]>(([rv_10, a[1], a[2]]as [Var<CheckedInput<number>>, Elt_1, Element]));
         }).EqualMsgAsync<string>((t:[Var<CheckedInput<number>>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"5", "var change updates input").For<any>((a:[Var<CheckedInput<number>>, Elt_1, Element]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2008,10 +1986,10 @@ let _c_1=Lazy((_i) => {
         const inp_3=Doc.RangeInput([], rv_3);
         _14.Run<any>(Runner_1.Yield<[Var<number>, Elt_1, Element]>(([rv_3, ((inp_3 as any)as Elt_1), mount_1((((inp_3 as any)as Elt_1)as Doc))]as [Var<number>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<number>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"10", "initial value rendered").For<[Var<number>, Elt_1, Element]>((a:[Var<number>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("30");
+          inp_5.SetValue("30");
           trigger_1(inp_5.elt, "input");
           return Runner_1.Yield<[Var<number>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<number>, Elt_1, Element]));
         }).EqualMsg<number>((t:[Var<number>, Elt_1, Element]) => t[0].Get(), (t?) => 30, "input event updates var").For<any>((a:[Var<number>, Elt_1, Element]) => {
@@ -2138,10 +2116,10 @@ let _c_1=Lazy((_i) => {
         const inp_4=Doc.Input([], _c_3.Lens<Rec, string>(rv_9, (v_1:Rec) => v_1.y.z, (_21, _22) => New_15(_21.x, New_16(_22, _21.y.t))));
         _20.Run<any>(Runner_1.Yield<[Var<Rec>, Elt_1, Element]>(([rv_9, ((inp_4 as any)as Elt_1), mount_1((((inp_4 as any)as Elt_1)as Doc))]as [Var<Rec>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<Rec>, Elt_1, Element]) => {
           const inp_5:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((inp_5 as any)as Elt_1)).GetValue());
+          return afterUpdate_1<string>(() => inp_5.GetValue());
         }, (t?) =>"green", "initial value rendered").For<[Var<Rec>, Elt_1, Element]>((a:[Var<Rec>, Elt_1, Element]) => {
           const inp_5:Elt_1=a[1];
-          (((inp_5 as any)as Elt_1)).SetValue("blue");
+          inp_5.SetValue("blue");
           trigger_1(inp_5.elt, "input");
           return Runner_1.Yield<[Var<Rec>, Elt_1, Element]>(([a[0], inp_5, a[2]]as [Var<Rec>, Elt_1, Element]));
         }).EqualMsg<Rec>((t:[Var<Rec>, Elt_1, Element]) => t[0].Get(), (t?) => New_15("red", New_16("blue", "test")), "input updates nested field").For<any>((a:[Var<Rec>, Elt_1, Element]) => {
@@ -2158,14 +2136,14 @@ let _c_1=Lazy((_i) => {
         const el:Elt_1=Doc.Element("div", [DynamicClassPred_1("is-green", rv.View)], []);
         _11.Run<any>(Runner_1.Yield<[Var<boolean>, Elt_1, Element]>(([rv, el, mount_1((el as Doc))]as [Var<boolean>, Elt_1, Element])).EqualMsgAsync<boolean>((t:[Var<boolean>, Elt_1, Element]) => {
           const el_6:Elt_1=t[1];
-          return afterUpdate_1<boolean>(() =>(((el_6 as any)as Elt_1)).HasClass("is-green"));
+          return afterUpdate_1<boolean>(() => el_6.HasClass("is-green"));
         }, (t?) => true, "class set").For<[Var<boolean>, Elt_1, Element]>((a:[Var<boolean>, Elt_1, Element]) => {
           const rv_6:Var<boolean>=a[0];
           rv_6.Set(false);
           return Runner_1.Yield<[Var<boolean>, Elt_1, Element]>(([rv_6, a[1], a[2]]as [Var<boolean>, Elt_1, Element]));
         }).EqualMsgAsync<boolean>((t:[Var<boolean>, Elt_1, Element]) => {
           const el_6:Elt_1=t[1];
-          return afterUpdate_1<boolean>(() =>(((el_6 as any)as Elt_1)).HasClass("is-green"));
+          return afterUpdate_1<boolean>(() => el_6.HasClass("is-green"));
         }, (t?) => false, "class removed").For<any>((a:[Var<boolean>, Elt_1, Element]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2175,14 +2153,14 @@ let _c_1=Lazy((_i) => {
         const el_1:Elt_1=Doc.Element("input", [DynamicClassPred_1("is-one", Map_5<number, boolean>((_18) => _18===1, rv_1.View)), DynamicProp_1<boolean>("disabled", Map_5<number, boolean>((_18) => _18===2, rv_1.View))], []);
         _12.Run<any>(Runner_1.Yield<[Var<number>, Elt_1, Element]>(([rv_1, el_1, mount_1((el_1 as Doc))]as [Var<number>, Elt_1, Element])).EqualMsgAsync<[boolean, boolean]>((t:[Var<number>, Elt_1, Element]) => {
           const el_6:Elt_1=t[1];
-          return afterUpdate_1<[boolean, boolean]>(() =>([(((el_6 as any)as Elt_1)).HasClass("is-one"), (((el_6.elt)as any)).disabled]as [boolean, boolean]));
+          return afterUpdate_1<[boolean, boolean]>(() =>([el_6.HasClass("is-one"), (((el_6.elt)as any)).disabled]as [boolean, boolean]));
         }, (t?) =>([true, false]as [boolean, boolean]), "initial").For<[Var<number>, Elt_1, Element]>((a:[Var<number>, Elt_1, Element]) => {
           const rv_6:Var<number>=a[0];
           rv_6.Set(2);
           return Runner_1.Yield<[Var<number>, Elt_1, Element]>(([rv_6, a[1], a[2]]as [Var<number>, Elt_1, Element]));
         }).EqualMsgAsync<[boolean, boolean]>((t:[Var<number>, Elt_1, Element]) => {
           const el_6:Elt_1=t[1];
-          return afterUpdate_1<[boolean, boolean]>(() =>([(((el_6 as any)as Elt_1)).HasClass("is-one"), (((el_6.elt)as any)).disabled]as [boolean, boolean]));
+          return afterUpdate_1<[boolean, boolean]>(() =>([el_6.HasClass("is-one"), (((el_6.elt)as any)).disabled]as [boolean, boolean]));
         }, (t?) =>([false, true]as [boolean, boolean]), "after var change").For<any>((a:[Var<number>, Elt_1, Element]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2280,14 +2258,14 @@ let _c_1=Lazy((_i) => {
         const el:Elt_1=Doc.Element("div", [], [(((Doc.TextView(rv.View))as any)as Doc)]);
         _11.Run<any>(Runner_1.Yield<[Var<string>, Elt_1, Element]>(([rv, el, mount_1((el as Doc))]as [Var<string>, Elt_1, Element])).EqualMsgAsync<string>((t:[Var<string>, Elt_1, Element]) => {
           const el_3:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((el_3 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => el_3.GetText());
         }, (t?) =>"first", "initial text").For<[Var<string>, Elt_1, Element]>((a:[Var<string>, Elt_1, Element]) => {
           const rv_3:Var<string>=a[0];
           rv_3.Set("second");
           return Runner_1.Yield<[Var<string>, Elt_1, Element]>(([rv_3, a[1], a[2]]as [Var<string>, Elt_1, Element]));
         }).EqualMsgAsync<string>((t:[Var<string>, Elt_1, Element]) => {
           const el_3:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((el_3 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => el_3.GetText());
         }, (t?) =>"second", "updated text").For<any>((a:[Var<string>, Elt_1, Element]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2295,7 +2273,7 @@ let _c_1=Lazy((_i) => {
         const _12:TestBuilder=Test_1("V notation for a Doc");
         const rv_1:Var<string>=_c_3.Create_1<string>("ab");
         const el_1:Elt_1=Doc.Element("div", [], [(((Doc.EmbedView((((Map_5<string, Doc>((_18) =>((Doc.Element("ul", [], map_4<string, Doc>((c:string) =>((Doc.Element("li", [], [Doc.TextNode(c)]))as Doc), (_18 as IEnumerable<string>))))as Doc), rv_1.View))as any)as (() => Snap<Doc>))))as any)as Doc)]);
-        _12.Run<any>(Runner_1.Yield<[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]>(([rv_1, el_1, mount_1((el_1 as Doc)), () =>([el_1.elt.querySelectorAll("li").length, (((el_1 as any)as Elt_1)).GetText()]as [number, string])]as [Var<string>, Elt_1, Element, ((a?:void) => [number, string])])).EqualMsgAsync<[number, string]>((t:[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]) => afterUpdate_1<[number, string]>(t[3]), (t?) =>([2, "ab"]as [number, string]), "initial list").For<[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]>((a:[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]) => {
+        _12.Run<any>(Runner_1.Yield<[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]>(([rv_1, el_1, mount_1((el_1 as Doc)), () =>([el_1.elt.querySelectorAll("li").length, el_1.GetText()]as [number, string])]as [Var<string>, Elt_1, Element, ((a?:void) => [number, string])])).EqualMsgAsync<[number, string]>((t:[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]) => afterUpdate_1<[number, string]>(t[3]), (t?) =>([2, "ab"]as [number, string]), "initial list").For<[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]>((a:[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]) => {
           const rv_3:Var<string>=a[0];
           rv_3.Set("xyz");
           return Runner_1.Yield<[Var<string>, Elt_1, Element, ((a?:void) => [number, string])]>(([rv_3, a[1], a[2], a[3]]as [Var<string>, Elt_1, Element, ((a?:void) => [number, string])]));
@@ -2312,7 +2290,7 @@ let _c_1=Lazy((_i) => {
           const first:[Node]=t[4];
           return afterUpdate_1<string>(() => {
             first[0]=firstItem();
-            return(((el_3 as any)as Elt_1)).GetText();
+            return el_3.GetText();
           });
         }, (t?) =>"ab", "initial items").For<[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]>((a:[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]) => {
           const lm_1:ListModel<string, string>=a[0];
@@ -2320,7 +2298,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]>(([lm_1, a[1], a[2], a[3], a[4]]as [ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]));
         }).EqualMsgAsync<string>((t:[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]) => {
           const el_3:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((el_3 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => el_3.GetText());
         }, (t?) =>"abc", "after add").EqualMsgAsync<boolean>((t:[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]) => {
           const firstItem:((a?:void) => Node)=t[3];
           const first:[Node]=t[4];
@@ -2331,7 +2309,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]>(([lm_1, a[1], a[2], a[3], a[4]]as [ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]));
         }).EqualMsgAsync<string>((t:[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]) => {
           const el_3:Elt_1=t[1];
-          return afterUpdate_1<string>(() =>(((el_3 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => el_3.GetText());
         }, (t?) =>"bc", "after remove").For<any>((a:[ListModel<string, string>, Elt_1, Element, ((a?:void) => Node), [Node]]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2360,7 +2338,7 @@ let _c_1=Lazy((_i) => {
         counter_2.Set(1);
         _15.Run<any>(Runner_1.Yield<[Var<number>, EltUpdater, Element, Elt_1]>(([counter_2, ((updater as any)as EltUpdater), host, child]as [Var<number>, EltUpdater, Element, Elt_1])).EqualMsgAsync<string>((t:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const child_1:Elt_1=t[3];
-          return afterUpdate_1<string>(() =>(((child_1 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => child_1.GetText());
         }, (t?) =>"1", "added child is updated").For<[Var<number>, EltUpdater, Element, Elt_1]>((a:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const updater_1:EltUpdater=a[1];
           const counter_3:Var<number>=a[0];
@@ -2370,7 +2348,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<number>, EltUpdater, Element, Elt_1]>(([counter_3, updater_1, a[2], child_1]as [Var<number>, EltUpdater, Element, Elt_1]));
         }).EqualMsgAsync<string>((t:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const child_1:Elt_1=t[3];
-          return afterUpdate_1<string>(() =>(((child_1 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => child_1.GetText());
         }, (t?) =>"1", "removed child is not updated").For<[Var<number>, EltUpdater, Element, Elt_1]>((a:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const updater_1:EltUpdater=a[1];
           const counter_3:Var<number>=a[0];
@@ -2380,7 +2358,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<number>, EltUpdater, Element, Elt_1]>(([counter_3, updater_1, a[2], child_1]as [Var<number>, EltUpdater, Element, Elt_1]));
         }).EqualMsgAsync<string>((t:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const child_1:Elt_1=t[3];
-          return afterUpdate_1<string>(() =>(((child_1 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => child_1.GetText());
         }, (t?) =>"3", "re-added child is updated").For<[Var<number>, EltUpdater, Element, Elt_1]>((a:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const updater_1:EltUpdater=a[1];
           const counter_3:Var<number>=a[0];
@@ -2389,7 +2367,7 @@ let _c_1=Lazy((_i) => {
           return Runner_1.Yield<[Var<number>, EltUpdater, Element, Elt_1]>(([counter_3, updater_1, a[2], a[3]]as [Var<number>, EltUpdater, Element, Elt_1]));
         }).EqualMsgAsync<string>((t:[Var<number>, EltUpdater, Element, Elt_1]) => {
           const child_1:Elt_1=t[3];
-          return afterUpdate_1<string>(() =>(((child_1 as any)as Elt_1)).GetText());
+          return afterUpdate_1<string>(() => child_1.GetText());
         }, (t?) =>"3", "RemoveAllUpdated stops updates").For<any>((a:[Var<number>, EltUpdater, Element, Elt_1]) => {
           unmount_1(a[2]);
           return Runner_1.Zero<any>();
@@ -2404,7 +2382,7 @@ let _c_1=Lazy((_i) => {
           ((clicks_1 as [number]))[0]=((clicks_1 as [number]))[0]+1|0;
         }))as TemplateHole), ((new VarStr("input", rv_2))as TemplateHole)]);
         LoadLocalTemplates_1("");
-        Doc.Run(host_1, ((((_17 as any)as Doc)as any)as Doc));
+        Doc.Run(host_1, ((_17 as any)as Doc));
         _16.Run<any>(Runner_1.Yield<[[number], Var<string>, Element, ((a:string) => Element)]>(([(clicks_1 as [number]), rv_2, host_1, (sel:string) => host_1.querySelector(sel)]as [[number], Var<string>, Element, ((a:string) => Element)])).EqualMsgAsync<string>((t:[[number], Var<string>, Element, ((a:string) => Element)]) => {
           const q:((a:string) => Element)=t[3];
           return afterUpdate_1<string>(() => q(".text").textContent);
@@ -2479,7 +2457,7 @@ let _c_1=Lazy((_i) => {
         }).EqualMsgAsync<FSharpOption<string>>((t:[Var<string>, Submitter<FSharpOption<string>>]) => GetAsync_1<FSharpOption<string>>(t[1].view), (t?) =>((Some_1<string>("a"))as FSharpOption<string>), "after trigger"));
         const _15:TestBuilder=Test_1("MapSeqCached and Sequence of Var views (ui#67)");
         const inputs:Var<IEnumerable<Var<boolean>>>=_c_3.Create_1<IEnumerable<Var<boolean>>>((([]as any)as IEnumerable<Var<boolean>>));
-        _15.Run<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>(Runner_1.Yield<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>(([inputs, Map_5<IEnumerable<boolean>, number>(length_2, Join_2(MapCached_1<IEnumerable<(() => Snap<boolean>)>, (() => Snap<IEnumerable<boolean>>)>(Sequence_2, MapSeqCached_1<Var<boolean>, (() => Snap<boolean>), IEnumerable<Var<boolean>>>((x:Var<boolean>) => x.View, inputs.View))))]as [Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)])).EqualMsgAsync<number>((t:[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]) => GetAsync_1<number>(t[1]), (t?) => 0, "empty").For<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>((a:[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]) => {
+        _15.Run<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>(Runner_1.Yield<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>(([inputs, Map_5<IEnumerable<boolean>, number>(length_1, Join_2(MapCached_1<IEnumerable<(() => Snap<boolean>)>, (() => Snap<IEnumerable<boolean>>)>(Sequence_2, MapSeqCached_1<Var<boolean>, (() => Snap<boolean>), IEnumerable<Var<boolean>>>((x:Var<boolean>) => x.View, inputs.View))))]as [Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)])).EqualMsgAsync<number>((t:[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]) => GetAsync_1<number>(t[1]), (t?) => 0, "empty").For<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>((a:[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]) => {
           const inputs_1:Var<IEnumerable<Var<boolean>>>=a[0];
           inputs_1.Set(((FSharpList_1.Cons<Var<boolean>>(_c_3.Create_1<boolean>(false), ofSeq_2<Var<boolean>>(inputs_1.Get())))as FSharpList<Var<boolean>>));
           return Runner_1.Yield<[Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]>(([inputs_1, a[1]]as [Var<IEnumerable<Var<boolean>>>, (() => Snap<number>)]));
@@ -2669,7 +2647,7 @@ function MapSeqCachedBy_1<T0, T1, T2, T3 extends IEnumerable<any>>(key:((a:T0) =
   let state=new Dictionary<T2, T1>("New");
   return Map_5<T3, IEnumerable<T1>>((xs:T3) => {
     const prevState:Dictionary<T2, T1>=state;
-    const newState:Dictionary<T2, T1>=new Dictionary<T2, T1>("New");
+    const newState=new Dictionary<T2, T1>("New");
     const result=mapInPlace_2<T0, T1>((x:T0) => {
       const k:T2=key(x);
       const res:T1=prevState.ContainsKey(k)?prevState.Item(k):conv(x);
@@ -2711,7 +2689,7 @@ function Wrap_1<T0, T1, T2>(underlying:ListModel<T0, T2>, extract:((a:T1) => T2)
     return t;
   }, underlying.u0076ar.Get());
   return new ListModel<T0, T1>("New", (a:T1) => underlying.key(extract(a)), _c_3.Lens<(T2)[], (T1)[]>(underlying.u0076ar, (us:(T2)[]) => {
-    const newState:Dictionary<T0, T1>=new Dictionary<T0, T1>("New");
+    const newState=new Dictionary<T0, T1>("New");
     const ts:(T1)[]=map_5<T2, T1>((u:T2) => {
       const k:T0=underlying.key(u);
       const t:T1=state.ContainsKey(k)?updateItem(state.Item(k), u):createItem(u);
@@ -2721,7 +2699,7 @@ function Wrap_1<T0, T1, T2>(underlying:ListModel<T0, T2>, extract:((a:T1) => T2)
     state=newState;
     return ts;
   }, (_1, _2) => {
-    const newState:Dictionary<T0, T1>=new Dictionary<T0, T1>("New");
+    const newState=new Dictionary<T0, T1>("New");
     const us:(T2)[]=map_5<T1, T2>((t:T1) => {
       const u:T2=extract(t);
       newState.set_Item(underlying.key(u), t);
@@ -2733,7 +2711,7 @@ function Wrap_1<T0, T1, T2>(underlying:ListModel<T0, T2>, extract:((a:T1) => T2)
 }
 function ofArray_1<T0>(arr:(T0)[]):FSharpList<T0> {
   let r:FSharpList<T0>=FSharpList_1.Empty;
-  for(let i=length_3<any>(((arr as any)as any[]))-1|0, _1=0;i>=_1;i--)r=((FSharpList_1.Cons<T0>(get_1<T0>(arr, i), r))as FSharpList<T0>);
+  for(let i=arr.length-1|0, _1=0;i>=_1;i--)r=((FSharpList_1.Cons<T0>(get_1<T0>(arr, i), r))as FSharpList<T0>);
   return r;
 }
 function ofSeq_2<T0>(s:IEnumerable<T0>):FSharpList<T0> {
@@ -2797,8 +2775,8 @@ function iter_4<T0>(f:((a:T0) => void), l:FSharpList<T0>):void {
   let r:FSharpList<T0>=l;
   while(r.$==1)
     {
-      f(head_3<T0>(((r as any)as FSharpList<T0>)));
-      r=tail_1<T0>(((r as any)as FSharpList<T0>));
+      f(head_3<T0>(r));
+      r=tail_1<T0>(r);
     }
 }
 function init_6<T0>(s:number, f:((a:number) => T0)):FSharpList<T0> {
@@ -2908,7 +2886,7 @@ function contains_1<T0>(el:T0, x:FSharpList<T0>):boolean {
   return c;
 }
 function listEmpty_1<T0>():T0 {
-  throw((new ArgumentException("New_2", "The input list was empty."))as Error);
+  throw((new ArgumentException("The input list was empty.", null, null))as Error);
 }
 function New_11(Name:string, Done:Var<boolean>):DemoTask {
   return{Name:Name, Done:Done};
@@ -2927,7 +2905,7 @@ class ListModel<T0, T1>extends Object_1 {
     return exists_4<T1>((it:T1) => Equals_1<T0>(this.key(it), key), this.u0076ar.Get());
   }
   get LengthAsView():(() => Snap<number>) {
-    return Map_5<(T1)[], number>((arr:(T1)[]) => length_3<any>(((arr as any)as any[])), this.u0076ar.View);
+    return Map_5<(T1)[], number>((arr:(T1)[]) => arr.length, this.u0076ar.View);
   }
   RemoveByKey(key:T0):void {
     this.u0076ar.Set(this.storage.SRemoveIf((i:T1) => Equals_1<T0>(this.key(i), key), this.u0076ar.Get()));
@@ -2962,7 +2940,7 @@ class ListModel<T0, T1>extends Object_1 {
       o=v;
     }}), o];
     if(m[0]){
-      Obsolete_1<any>(((((m[1])as ISnap)as any)as Snap<any>));
+      Obsolete_1<any>((((m[1])as any)as Snap<any>));
       this.it.RemoveKey(key);
     }
   }
@@ -2980,23 +2958,18 @@ class ListModel<T0, T1>extends Object_1 {
   }
   constructor(i:"New_3", key:((a:T1) => T0), storage:Storage<T1>)
   constructor(i:"New", key:((a:T1) => T0), var_1:Var<(T1)[]>, storage:Storage<T1>)
-  constructor(i, _1?, _2?, _3?){
-    let key, storage;
+  constructor(i, key?, var_1?, storage?){
     if(i=="New_3"){
-      key=_1;
-      storage=_2;
-      i="New";
-      _1=key;
-      _2=_c_3.Create_1(ofSeq_3(distinctBy_1<T1, T0>(key, ((storage.SInit())as IEnumerable<T1>))));
-      _3=storage;
+      const key_1=key;
+      const storage_1=var_1;
+      key=key_1;
+      var_1=_c_3.Create_1(ofSeq_3(distinctBy_1<T1, T0>(key_1, ((storage_1.SInit())as IEnumerable<T1>))));
+      storage=storage_1;
     }
-    const key_1=_1;
-    const var_1=_2;
-    const storage_1=_3;
     super();
-    this.key=key_1;
+    this.key=key;
     this.u0076ar=var_1;
-    this.storage=storage_1;
+    this.storage=storage;
     this.v=Map_5<(T1)[], IEnumerable<T1>>((x:(T1)[]) =>((x.slice())as IEnumerable<T1>), this.u0076ar.View);
     this.it=new Dictionary<T0, Snap<FSharpOption<T1>>>("New");
   }
@@ -3019,7 +2992,7 @@ function filter_3<T0>(f:((a:T0) => boolean), s:IEnumerable<T0>):IEnumerable<T0> 
     }))as any)as IEnumerator_1<T0>);
   })as any)};
 }
-function length_2<T0>(s:IEnumerable<T0>):number {
+function length_1<T0>(s:IEnumerable<T0>):number {
   let i:number;
   if(s instanceof Array||Equals_1<any>(typeof(s as any), "string"))return(((s as any)as string)).length;
   else {
@@ -3059,7 +3032,7 @@ function head_2<T0>(s:IEnumerable<T0>):T0 {
   }
 }
 function nth_1<T0>(index:number, s:IEnumerable<T0>):T0 {
-  if(index<0)throw((new ArgumentException("New_2", "The input must be non-negative."))as Error);
+  if(index<0)throw((new ArgumentException("The input must be non-negative.", null, null))as Error);
   let pos:number=-1;
   const e:IEnumerator_1<T0>=Get_2<T0>(s);
   try {
@@ -3125,7 +3098,7 @@ function initInfinite_1<T0>(f:((a:number) => T0)):IEnumerable<T0> {
 function distinctBy_1<T0, T1>(f:((a:T0) => T1), s:IEnumerable<T0>):IEnumerable<T0> {
   return{GetEnumerator:((() => {
     const o:IEnumerator_1<T0>=Get_2<T0>(s);
-    const seen:HashSet<T1>=new HashSet<T1>("New");
+    const seen=new HashSet<T1>("New");
     return(((new T_1<void, T0>(void 0, ((null as any)as T0), (e:T_1<void, T0>) => {
       let cur:T0, has:boolean;
       if(o.MoveNext()){
@@ -3158,7 +3131,7 @@ function fold_1<T0, T1>(f:((a:T1, b:T0) => T1), x:T1, s:IEnumerable<T0>):T1 {
 }
 function findIndex_1<T0>(p:((a:T0) => boolean), s:IEnumerable<T0>):number {
   const m:FSharpOption<number>=tryFindIndex_3<T0>(p, s);
-  if(m==null)throw((new KeyNotFoundException("New_1"))as Error);
+  if(m==null)throw((new KeyNotFoundException(null))as Error);
   else return((((m as any)).$0)as number);
 }
 function tryFindIndex_3<T0>(ok:((a:T0) => boolean), s:IEnumerable<T0>):FSharpOption<number> {
@@ -3205,7 +3178,7 @@ function forall_3<T0>(p:((a:T0) => boolean), s:IEnumerable<T0>):boolean {
   return!exists_5<T0>((x:T0) =>!p(x), s);
 }
 function seqEmpty_1<T0>():T0 {
-  throw((new ArgumentException("New_2", "The input sequence was empty."))as Error);
+  throw((new ArgumentException("The input sequence was empty.", null, null))as Error);
 }
 function exists_5<T0>(p:((a:T0) => boolean), s:IEnumerable<T0>):boolean {
   const e:IEnumerator_1<T0>=Get_2<T0>(s);
@@ -3229,15 +3202,10 @@ function get_UseAnimations_1():boolean {
   return UseAnimations_1();
 }
 function Play_1(anim:Anim_1){
-  const f=() => {
-    const x=Run_1(() => { }, Actions_1(anim));
-    const f_1=() => {
-      Finalize_1(anim);
-      return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-    };
-    return(((Bind_2<any, any>(((x as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-  };
-  return(((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
+  return(((Delay_1<void>(() =>(((Bind_2<void, void>((((Run_1(() => { }, Actions_1(anim)))as any)as ((a:AsyncBody<void>) => void)), () => {
+    Finalize_1(anim);
+    return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
+  }))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void));
 }
 function Append_2(a:Anim_1, a_1:Anim_1):Anim_1 {
   return((Anim_1(Append_3<Animation_T>(((a.$0)as AppendList<Animation_T>), ((a_1.$0)as AppendList<Animation_T>))))as Anim_1);
@@ -3459,9 +3427,6 @@ function get_1<T0>(arr:(T0)[], n:number):T0 {
   checkBounds_1<T0>(arr, n);
   return arr[n];
 }
-function length_3<T0>(arr:any[]):number {
-  return((arr as any)).dims===2?Math.imul((((arr as any)as ((any)[])[])).length, (((arr as any)as ((any)[])[])).length?(((arr as any)as ((any)[])[]))[0].length:0):(((arr as any)as (any)[])).length;
-}
 function create2D_1<T0>(n:number, m:number, x:T0):((T0)[])[] {
   const arr=init_7<(T0)[]>(n, (a?) => create_1<T0>(m, x));
   ((((arr as any)as ((T0)[])[])as any)).dims=(2 as any);
@@ -3472,10 +3437,10 @@ function set2D_1<T0>(arr:((T0)[])[], n1:number, n2:number, x:T0):void {
   arr[n1][n2]=x;
 }
 function checkBounds2D_1<T0>(arr:((T0)[])[], n1:number, n2:number):void {
-  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw((new IndexOutOfRangeException("New_1"))as Error);
+  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw((new IndexOutOfRangeException(null))as Error);
 }
 function checkBounds_1<T0>(arr:(T0)[], n:number):void {
-  if(n<0||n>=arr.length)throw((new IndexOutOfRangeException("New_1"))as Error);
+  if(n<0||n>=arr.length)throw((new IndexOutOfRangeException(null))as Error);
 }
 function set_1<T0>(arr:(T0)[], n:number, x:T0):void {
   checkBounds_1<T0>(arr, n);
@@ -3525,7 +3490,10 @@ class Dictionary<T0, T1>extends Object_1 {
         this.count=this.count+1|0;
         d.push({K:k, V:v});
       }
-      else d[((((m as any)).$0)as number)]={K:k, V:v};
+      else {
+        const i=((m as any)).$0;
+        d[(i as number)]={K:d[(i as number)].K, V:v};
+      }
     }
   }
   Item(k:T0):T1 {
@@ -3537,7 +3505,7 @@ class Dictionary<T0, T1>extends Object_1 {
     if(d==null)return false;
     else {
       const r:({K:T0,V:T1})[]=filter_5<{K:T0,V:T1}>((a:{K:T0,V:T1}) =>!this.equals.apply(null, [(KeyValue_1<T0, T1>(a))[0], k]), d);
-      return length_3<any>(((r as any)as any[]))<d.length&&(this.count=this.count-1|0,length_3<any>(((r as any)as any[]))===0?this.data["delete"](h):this.data.set(h, r),true);
+      return r.length<d.length&&(this.count=this.count-1|0,r.length===0?this.data["delete"](h):this.data.set(h, r),true);
     }
   }
   get(k:T0):T1 {
@@ -3553,23 +3521,32 @@ class Dictionary<T0, T1>extends Object_1 {
   }
   GetEnumerator(){
     const m=this.data;
-    return((Get0_1((((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as ({K:T0,V:T1})[])as any)as IEnumerable_1)))as any);
+    return((Get0_1((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as IEnumerable_1)))as any);
+  }
+  add(k:T0, v:T1):void {
+    const h:number=this.hash(k);
+    const d:({K:T0,V:T1})[]=this.data.get(h);
+    if(d==null){
+      this.count=this.count+1|0;
+      this.data.set(h, new Array({K:k, V:v}));
+    }
+    else {
+      exists_4<{K:T0,V:T1}>((a:{K:T0,V:T1}) => this.equals.apply(null, [(KeyValue_1<T0, T1>(a))[0], k]), d)?alreadyAdded_1<void>():void 0;
+      this.count=this.count+1|0;
+      d.push({K:k, V:v});
+    }
   }
   static New<T0, T1>():Dictionary<T0, T1> {
     return new Dictionary<T0, T1>("New");
   }
   constructor(i:"New")
-  constructor(i:"New_6", init_8:IEnumerable<{K:T0,V:T1}>, equals:((a:T0, b:T0) => boolean), hash:((a:T0) => number))
-  constructor(i, _1?, _2?, _3?){
+  constructor(i:"Init", init_8:IEnumerable<{K:T0,V:T1}>, equals:((a:T0, b:T0) => boolean), hash:((a:T0) => number))
+  constructor(i, init_8?, equals?, hash?){
     if(i=="New"){
-      i="New_6";
-      _1=([]as IEnumerable<{K:T0,V:T1}>);
-      _2=Equals_1;
-      _3=Hash_1;
+      init_8=([]as IEnumerable<{K:T0,V:T1}>);
+      equals=Equals_1;
+      hash=Hash_1;
     }
-    const init_8=_1;
-    const equals=_2;
-    const hash=_3;
     super();
     this.equals=equals;
     this.hash=hash;
@@ -3580,7 +3557,7 @@ class Dictionary<T0, T1>extends Object_1 {
       while(e.MoveNext())
         {
           const x:{K:T0,V:T1}=e.Current;
-          this.set(x.K, x.V);
+          this.add(x.K, x.V);
         }
     }
     finally {
@@ -3592,7 +3569,7 @@ function Dynamic_2<T0>(view:(() => Snap<T0>), set_2:((a:Element) => ((a:T0) => v
   return((Attr_1.A1(((new DynamicAttrNode<T0>(view, set_2))as IAttrNode)))as Attr_T);
 }
 function Animated_1<T0>(tr:Trans<T0>, view:(() => Snap<T0>), set_2:((a:Element) => ((a:T0) => void))):Attr_T {
-  const node:AnimatedAttrNode<T0>=new AnimatedAttrNode<T0>(tr, view, set_2);
+  const node=new AnimatedAttrNode<T0>(tr, view, set_2);
   let flags:number=4;
   if(CanAnimateEnter_1<T0>(tr))flags=flags|1;
   if(CanAnimateExit_1<T0>(tr))flags=flags|2;
@@ -3637,7 +3614,7 @@ function Insert_1(elem:Element, tree:Attr_T):Dyn {
         else return;
       }
   }
-  loop(((tree as any)as Attr_T));
+  loop(tree);
   const arr:(IAttrNode)[]=nodes.slice(0);
   return New_17(elem, Flags_1<Attr_T>(tree), arr, oar.length===0?null:((Some_1<((a:Element) => void)>((el:Element) => {
     iter_5<((a:Element) => void)>((f:((a:Element) => void)) => {
@@ -3756,7 +3733,7 @@ function InsertAt_1(parent:Element, pos:Node, node:Node):void {
     _1=pos===(Equals_1<Node>(m, null)?null:m);
   }
   else _1=false;
-  if(!_1)parent.insertBefore(node, ((pos as any)as Node));
+  if(!_1)parent.insertBefore(node, pos);
 }
 function IterSelectorDoc_1(selector:string, f:((a:Element) => void)):void {
   const l:NodeList=globalThis.document.querySelectorAll(selector);
@@ -3810,23 +3787,12 @@ class TestBuilder extends SubtestBuilder {
         if(m.$==1){
           const asy=((m as any)).$0;
           const __done__:((a?:void) => void)=asserter.async();
-          const f=() => {
-            const f_1=() => {
-              const f_2=(a:Error) => {
-                asserter.equal(a, null, "Test threw an unexpected asynchronous exception");
-                return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-              };
-              const f_3=() => {
-                const f_4=(a?) =>(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-                return(((Bind_2<any, any>((((WithTimeout_1<number, ((a:AsyncBody<T0>) => void)>(1000, (asy as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_4 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-              };
-              return(((TryWith_1<any>((((((Delay_1<any>((_1, _2) =>((((f_3 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:Error) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-            };
-            return(((TryFinally_1<any>((((((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), () => {
-              __done__();
-            }))as any)as ((a:AsyncBody<void>) => void));
-          };
-          Start_1((((((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<void>) => void)), ((null as any)as FSharpOption<CT>));
+          Start_1((((Delay_1<void>(() =>(((TryFinally_1<any>((((Delay_1<void>(() =>(((TryWith_1<void>((((Delay_1<void>(() =>(((Bind_2<T0, void>((((WithTimeout_1<number, ((a:AsyncBody<T0>) => void)>(1000, (asy as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void)), (a?) =>(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void)), (a:Error) => {
+            asserter.equal(a, null, "Test threw an unexpected asynchronous exception");
+            return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
+          }))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<any>) => void)), () => {
+            __done__();
+          }))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void)), ((null as any)as FSharpOption<CT>));
         }
       }
       catch(e_1){
@@ -3867,7 +3833,7 @@ function Id_2<T0>():((a?:void) => ((a:T0) => T0)) {
 function DecodeList_1<T0>(decEl:((a?:void) => ((a:any) => T0))):((a?:void) => ((a:any) => FSharpList<T0>)) {
   return(u?) =>(a) => {
     const e:((a:any) => T0)=decEl();
-    return init_6<T0>(length_3<any>(((((a as any)as (any)[])as any)as any[])), (i:number) => e(get_1<any>(((a as any)as (any)[]), i)));
+    return init_6<T0>((((a as any)as (any)[])).length, (i:number) => e(get_1<any>(((a as any)as (any)[]), i)));
   };
 }
 interface Serializer<T0>{
@@ -4013,7 +3979,7 @@ class Elt_1 extends Doc {
   static TreeNode(tree:{Els:((Node | DocNode))[],Dirty:boolean,Holes:(DocElemNode)[],Attrs:([Element, Dyn])[],Render?:((a:Element) => void),El?:Element}, updates:(() => Snap<void>)):Elt_1 {
     const rvUpdates:Updates_1=Updates_1.Create(updates);
     const x=map_5<[Element, Dyn], (() => Snap<void>)>((_1:[Element, Dyn]) => Updates_2(_1[1]), tree.Attrs);
-    return new Elt_1(((TreeDoc_1(tree))as DocNode), Map2Unit_2(TreeReduce_1<(() => Snap<void>)>(Const_3<void>(void 0), Map2Unit_2, x), rvUpdates.v), (((((get_1<(Node | DocNode)>(tree.Els, 0))as any)as Node)as any)as Element), rvUpdates);
+    return new Elt_1(((TreeDoc_1(tree))as DocNode), Map2Unit_2(TreeReduce_1<(() => Snap<void>)>(Const_3<void>(void 0), Map2Unit_2, x), rvUpdates.v), (((get_1<(Node | DocNode)>(tree.Els, 0))as any)as Element), rvUpdates);
   }
   constructor(docNode:DocNode, updates:(() => Snap<void>), elt:Element, rvUpdates:Updates_1){
     super(docNode, updates);
@@ -4145,7 +4111,7 @@ class ConcreteVar<T0>extends Var<T0>{
       console.log(s);
     });
     else {
-      Obsolete_1<any>(((((this.snap)as ISnap)as any)as Snap<any>));
+      Obsolete_1<any>((((this.snap)as any)as Snap<any>));
       this.current=v;
       this.snap=({s:((Ready_1<T0>(v, []))as SnapState<T0>)}as Snap<T0>);
     }
@@ -4165,7 +4131,7 @@ class ConcreteVar<T0>extends Var<T0>{
       console.log(s);
     });
     else {
-      Obsolete_1<any>(((((this.snap)as ISnap)as any)as Snap<any>));
+      Obsolete_1<any>((((this.snap)as any)as Snap<any>));
       this.isConst=true;
       this.current=v;
       this.snap=({s:((Forever_1<T0>(v))as SnapState<T0>)}as Snap<T0>);
@@ -4220,7 +4186,7 @@ function Sequence_3<T0>(snaps:IEnumerable<Snap<T0>>):Snap<IEnumerable<T0>> {
   if(snaps_1.length==0)return({s:((Forever_1<IEnumerable<T0>>((([]as any)as IEnumerable<T0>)))as SnapState<IEnumerable<T0>>)}as Snap<IEnumerable<T0>>);
   else {
     const res={s:((Waiting_1<IEnumerable<T0>>([], []))as SnapState<IEnumerable<T0>>)};
-    let w=length_3<any>(((snaps_1 as any)as any[]))-1|0;
+    let w=snaps_1.length-1|0;
     const cont=(a?) => {
       if(w===0){
         const vs:(T0)[]=map_5<Snap<T0>, T0>((s:Snap<T0>) => {
@@ -4375,7 +4341,7 @@ function MarkForever_1<T0>(sn:Snap<T0>, v:T0):void {
   if(m!=null&&m.$==3){
     sn.s=((Forever_1<T0>(v))as SnapState<T0>);
     const qa=((m as any)).$0;
-    for(let i=0, _1=length_3<any>((((qa as (((a:T0) => void))[])as any)as any[]))-1|0;i<=_1;i++)(get_1<((a:T0) => void)>((qa as (((a:T0) => void))[]), i))(v);
+    for(let i=0, _1=((qa as (((a:T0) => void))[])).length-1|0;i<=_1;i++)(get_1<((a:T0) => void)>((qa as (((a:T0) => void))[]), i))(v);
   }
 }
 function MarkReady_1<T0>(sn:Snap<T0>, v:T0):void {
@@ -4383,7 +4349,7 @@ function MarkReady_1<T0>(sn:Snap<T0>, v:T0):void {
   if(m!=null&&m.$==3){
     sn.s=((Ready_1<T0>(v, ((((m as any)).$1)as ((ISnap | ((a?:void) => void)))[])))as SnapState<T0>);
     const qa=((m as any)).$0;
-    for(let i=0, _1=length_3<any>((((qa as (((a:T0) => void))[])as any)as any[]))-1|0;i<=_1;i++)(get_1<((a:T0) => void)>((qa as (((a:T0) => void))[]), i))(v);
+    for(let i=0, _1=((qa as (((a:T0) => void))[])).length-1|0;i<=_1;i++)(get_1<((a:T0) => void)>((qa as (((a:T0) => void))[]), i))(v);
   }
 }
 function JoinInner_3<T0>(snap:Snap<((a?:void) => Snap<T0>)>):Snap<T0> {
@@ -4424,7 +4390,7 @@ function EnqueueSafe_1(q:((ISnap | ((a?:void) => void)))[], x:(ISnap | ((a?:void
   if(q.length%20===0){
     const qcopy:((ISnap | ((a?:void) => void)))[]=q.slice(0);
     Clear_1((q as any));
-    for(let i=0, _1=length_3<any>(((qcopy as any)as any[]))-1|0;i<=_1;i++){
+    for(let i=0, _1=qcopy.length-1|0;i<=_1;i++){
       const o=get_1<(ISnap | ((a?:void) => void))>(qcopy, i);
       if(typeof o=="object")(((sn:ISnap) => {
         if(((sn as any)).s)q.push(sn);
@@ -4516,33 +4482,24 @@ function Map3Opt5_1<T0, T1, T2, T3>(fn:((a:T0, b:T1, c:T2) => T3), y:T1, sn1:Sna
 function Map3Opt6_1<T0, T1, T2, T3>(fn:((a:T0, b:T1, c:T2) => T3), z:T2, sn1:Snap<T0>, sn2:Snap<T1>):Snap<T3> {
   return Map2_3<T0, T1, T3>((_1, _2) => fn(_1, _2, z), sn1, sn2);
 }
-function Trim_1(s:string):string {
-  return s.replace(new RegExp("^\\s+"), "").replace(new RegExp("\\s+$"), "");
-}
 function SubstringChecked_1(s:string, ix:number, ct:number):string {
-  if(ix<0||ct<0||(ix+ct|0)>s.length)throw((new ArgumentOutOfRangeException("New_2", "length"))as Error);
-  return Substring_1(s, ix, ct);
-}
-function Substring_1(s:string, ix:number, ct:number):string {
-  return s.substr(ix, ct);
+  if(ix<0||ct<0||(ix+ct|0)>s.length)throw((new ArgumentOutOfRangeException("length", null))as Error);
+  return s.slice(ix, ix+ct);
 }
 function concat_1(separator:string, strings:IEnumerable<string>):string {
   return ofSeq_3<string>(strings).join(separator);
 }
 function SplitChars_1(s:string, sep:string[], opts):string[] {
-  return Split_1(s, new RegExp("["+RegexEscape_1(sep.join(""))+"]"), opts);
+  return Split_1(s, new RegExp(sep==null||sep.length==0?"\\s":"["+RegexEscape_1(sep.join(""))+"]"), opts);
 }
 function StartsWith_1(t:string, s:string):boolean {
   return t.substring(0, s.length)==s;
 }
 function Split_1(s:string, pat, opts):string[] {
-  return(opts&1)!==0?filter_5<string>((x:string) => x!=="", (opts&2)!==0?map_5<string, string>((x:string) => Trim_1(((x as any)as string)), SplitWith_1(s, pat)):SplitWith_1(s, pat)):(opts&2)!==0?map_5<string, string>((x:string) => Trim_1(((x as any)as string)), SplitWith_1(s, pat)):SplitWith_1(s, pat);
+  return(opts&1)!==0?filter_5<string>((x:string) => x!=="", (opts&2)!==0?map_5<string, string>((x:string) => x.trim(), s.split(pat)):s.split(pat)):(opts&2)!==0?map_5<string, string>((x:string) => x.trim(), s.split(pat)):s.split(pat);
 }
 function RegexEscape_1(s:string):string {
   return s.replace(new RegExp("[-\\/\\\\^$*+?.()|[\\]{}]", "g"), "\\$&");
-}
-function SplitWith_1(str:string, pat):string[] {
-  return str.split(pat);
 }
 function forall_5(f:((a:string) => boolean), s:string):boolean {
   return forall_3<string>(f, ((protect_1(s))as IEnumerable<string>));
@@ -4556,7 +4513,7 @@ function InMemory_1<T0>(init_8:(T0)[]):Storage<T0> {
 function exists_4<T0>(f:((a:T0) => boolean), x:(T0)[]):boolean {
   let e:boolean=false;
   let i:number=0;
-  const l:number=length_3<any>(((x as any)as any[]));
+  const l:number=x.length;
   while(!e&&i<l)
     if(f(x[i]))e=true;
     else i=i+1|0;
@@ -4577,8 +4534,8 @@ function ofList_1<T0>(xs:FSharpList<T0>):(T0)[] {
   let l:FSharpList<T0>=xs;
   while(!(l.$==0))
     {
-      ((q as any)).push(((head_3<T0>(((l as any)as FSharpList<T0>)))as any));
-      l=tail_1<T0>(((l as any)as FSharpList<T0>));
+      ((q as any)).push(((head_3<T0>(l))as any));
+      l=tail_1<T0>(l);
     }
   return q;
 }
@@ -4617,7 +4574,7 @@ function map_5<T0, T1>(f:((a:T0) => T1), arr:(T0)[]):(T1)[] {
 function forall_4<T0>(f:((a:T0) => boolean), x:(T0)[]):boolean {
   let a:boolean=true;
   let i:number=0;
-  const l:number=length_3<any>(((x as any)as any[]));
+  const l:number=x.length;
   while(a&&i<l)
     if(f(x[i]))i=i+1|0;
     else a=false;
@@ -4635,7 +4592,7 @@ function tryPick_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):FSharpOpt
   return res;
 }
 function init_7<T0>(size:number, f:((a:number) => T0)):(T0)[] {
-  if(size<0)throw((new ArgumentException("New_2", "The input must be non-negative."))as Error);
+  if(size<0)throw((new ArgumentException("The input must be non-negative.", null, null))as Error);
   const r:(T0)[]=new Array(size);
   for(let i=0, _1=size-1|0;i<=_1;i++)r[i]=f(i);
   return r;
@@ -4653,7 +4610,7 @@ function foldBack_1<T0, T1>(f:((a:T0, b:T1) => T1), arr:(T0)[], zero:T1):T1 {
 }
 function pick_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):T1 {
   const m:FSharpOption<T1>=tryPick_1<T0, T1>(f, arr);
-  if(m==null)throw((new KeyNotFoundException("New_1"))as Error);
+  if(m==null)throw((new KeyNotFoundException(null))as Error);
   else return((((m as any)).$0)as T1);
 }
 function choose_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):(T1)[] {
@@ -4666,12 +4623,12 @@ function choose_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):(T1)[] {
   return q;
 }
 function Get_2<T0>(x:IEnumerable<T0>):IEnumerator_1<T0> {
-  return x instanceof Array?ArrayEnumerator_1<T0>(((x as any)as (any)[])):Equals_1<any>(typeof(x as any), "string")?StringEnumerator_1<T0>(((x as any)as string)):((((x as any)as IEnumerable<T0>)as any)).GetEnumerator();
+  return x instanceof Array?ArrayEnumerator_1<T0>(((x as any)as (any)[])):Equals_1<any>(typeof(x as any), "string")?StringEnumerator_1<T0>(((x as any)as string)):((x as any)).GetEnumerator();
 }
 function ArrayEnumerator_1<T0>(s:(any)[]):IEnumerator_1<T0> {
   return(((new T_1<number, T0>(0, ((null as any)as T0), (e:T_1<number, T0>) => {
     const i:number=e.s;
-    return i<length_3<any>(((s as any)as any[]))&&(((e as any)).c=((((get_1<any>(s, i))as any)as T0)as any),((e as any)).s=((i+1|0)as any),true);
+    return i<s.length&&(((e as any)).c=((((get_1<any>(s, i))as any)as T0)as any),((e as any)).s=((i+1|0)as any),true);
   }, (((void 0)as any)as ((a:T_1<number, T0>) => void))))as any)as IEnumerator_1<T0>);
 }
 function StringEnumerator_1<T0>(s:string):IEnumerator_1<T0> {
@@ -4681,7 +4638,7 @@ function StringEnumerator_1<T0>(s:string):IEnumerator_1<T0> {
   }, (((void 0)as any)as ((a:T_1<number, T0>) => void))))as any)as IEnumerator_1<T0>);
 }
 function Get0_1(x:IEnumerable_1):IEnumerator {
-  return x instanceof Array?(((ArrayEnumerator_1<any>(((x as any)as (any)[])))as any)as IEnumerator):Equals_1<any>(typeof(x as any), "string")?(((StringEnumerator_1<any>(((x as any)as string)))as any)as IEnumerator):"GetEnumerator0"in(x as any)?((((x as any)as IEnumerable_1)as any)).GetEnumerator0():((((((x as any)as IEnumerable<any>)as any)).GetEnumerator())as IEnumerator);
+  return x instanceof Array?(((ArrayEnumerator_1<any>(((x as any)as (any)[])))as any)as IEnumerator):Equals_1<any>(typeof(x as any), "string")?(((StringEnumerator_1<any>(((x as any)as string)))as any)as IEnumerator):"GetEnumerator0"in(x as any)?((x as any)).GetEnumerator0():((((((x as any)as IEnumerable<any>)as any)).GetEnumerator())as IEnumerator);
 }
 class T_1<T0, T1>extends Object_1 {
   s:T0;
@@ -4755,20 +4712,12 @@ class Trans<T0>extends Object_1 {
   }
   constructor(i:"New_2", ch:((a:T0, b:T0) => {Compute:((a:number) => T0),Duration:number}))
   constructor(i:"New", change:((a:T0, b:T0) => {Compute:((a:number) => T0),Duration:number}), enter:((a:T0) => {Compute:((a:number) => T0),Duration:number}), exit:((a:T0) => {Compute:((a:number) => T0),Duration:number}), flags:number)
-  constructor(i, _1?, _2?, _3?, _4?){
-    let ch;
+  constructor(i, change?, enter?, exit?, flags?){
     if(i=="New_2"){
-      ch=_1;
-      i="New";
-      _1=ch;
-      _2=Const_4;
-      _3=Const_4;
-      _4=1;
+      enter=Const_4;
+      exit=Const_4;
+      flags=1;
     }
-    const change=_1;
-    const enter=_2;
-    const exit=_3;
-    const flags=_4;
     super();
     this.change=change;
     this.enter=enter;
@@ -4843,10 +4792,10 @@ class HashSet<T0>extends Object_1 {
   }
   GetEnumerator(){
     const m=this.data;
-    return((Get_2<T0>((((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as IEnumerable<T0>)as any)as IEnumerable<T0>)))as any);
+    return((Get_2<T0>((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as IEnumerable<T0>)))as any);
   }
   ExceptWith(xs:IEnumerable<T0>):void {
-    const e:IEnumerator_1<T0>=Get_2<T0>(((xs as any)as IEnumerable<T0>));
+    const e:IEnumerator_1<T0>=Get_2<T0>(xs);
     try {
       while(e.MoveNext())
         this.Remove(e.Current);
@@ -4859,7 +4808,7 @@ class HashSet<T0>extends Object_1 {
     return this.count;
   }
   IntersectWith(xs:IEnumerable<T0>):void {
-    const other:HashSet<T0>=new HashSet<T0>("New_4", xs, this.equals, this.hash);
+    const other=new HashSet<T0>("Init", xs, this.equals, this.hash);
     const m=this.data;
     const all:(T0)[]=Array.prototype.concat.apply([], Array.from(m.values()));
     for(let i=0, _1=all.length-1|0;i<=_1;i++){
@@ -4892,36 +4841,28 @@ class HashSet<T0>extends Object_1 {
   static New<T0>():HashSet<T0> {
     return new HashSet<T0>("New");
   }
-  static New_1<T0>(init_8:IEnumerable<T0>):HashSet<T0> {
-    return new HashSet<T0>("New_1", init_8);
+  static FromEnumerable<T0>(init_8:IEnumerable<T0>):HashSet<T0> {
+    return new HashSet<T0>("FromEnumerable", init_8);
   }
   constructor(i:"New")
-  constructor(i:"New_1", init_8:IEnumerable<T0>)
-  constructor(i:"New_4", init_8:IEnumerable<T0>, equals:((a:T0, b:T0) => boolean), hash:((a:T0) => number))
-  constructor(i, _1?, _2?, _3?){
+  constructor(i:"FromEnumerable", init_8:IEnumerable<T0>)
+  constructor(i:"Init", init_8:IEnumerable<T0>, equals:((a:T0, b:T0) => boolean), hash:((a:T0) => number))
+  constructor(i, init_8?, equals?, hash?){
     if(i=="New"){
-      i="New_4";
-      _1=(([]as any)as IEnumerable<T0>);
-      _2=Equals_1;
-      _3=Hash_1;
+      init_8=([]as IEnumerable<T0>);
+      equals=Equals_1;
+      hash=Hash_1;
     }
-    let init_8;
-    if(i=="New_1"){
-      init_8=_1;
-      i="New_4";
-      _1=init_8;
-      _2=Equals_1;
-      _3=Hash_1;
+    if(i=="FromEnumerable"){
+      equals=Equals_1;
+      hash=Hash_1;
     }
-    const init_9=_1;
-    const equals=_2;
-    const hash=_3;
     super();
     this.equals=equals;
     this.hash=hash;
     this.data=new Map();
     this.count=0;
-    const e:IEnumerator_1<T0>=Get_2<T0>(((init_9 as any)as IEnumerable<T0>));
+    const e:IEnumerator_1<T0>=Get_2<T0>(((init_8 as any)as IEnumerable<T0>));
     try {
       while(e.MoveNext())
         this.add(e.Current);
@@ -5028,29 +4969,15 @@ function CreateRunState_1(parent:Element, doc:DocNode):RunState {
   return New_18(get_Empty_3(), CreateElemNode_1(parent, (((EmptyAttr_1())as any)as Attr_T), doc));
 }
 function PerformAnimatedUpdate_1(childrenOnly:boolean, st:RunState, doc:DocNode){
-  if(get_UseAnimations_1()){
-    const f=() => {
-      const cur:NodeSet_1=FindAll_1(doc);
-      const change:Anim_1=ComputeChangeAnim_1(st, cur);
-      const enter:Anim_1=ComputeEnterAnim_1(st, cur);
-      const x=Play_1(Append_2(change, ComputeExitAnim_1(st, cur)));
-      const f_1=() => {
-        const x_1=SyncElemNodesNextFrame_1(childrenOnly, st);
-        const f_2=() => {
-          const x_2=Play_1(enter);
-          const f_3=() => {
-            st.PreviousNodes=cur;
-            return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-          };
-          return(((Bind_2<any, any>(((x_2 as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_3 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-        };
-        return(((Bind_2<any, any>(((x_1 as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-      };
-      return(((Bind_2<any, any>(((x as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-    };
-    return(((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-  }
-  else return SyncElemNodesNextFrame_1(childrenOnly, st);
+  return get_UseAnimations_1()?(((Delay_1<void>(() => {
+    const cur:NodeSet_1=FindAll_1(doc);
+    const change:Anim_1=ComputeChangeAnim_1(st, cur);
+    const enter:Anim_1=ComputeEnterAnim_1(st, cur);
+    return(((Bind_2<void, void>((((Play_1(Append_2(change, ComputeExitAnim_1(st, cur))))as any)as ((a:AsyncBody<void>) => void)), () =>(((Bind_2<void, void>((((SyncElemNodesNextFrame_1(childrenOnly, st))as any)as ((a:AsyncBody<void>) => void)), () =>(((Bind_2<void, void>((((Play_1(enter))as any)as ((a:AsyncBody<void>) => void)), () => {
+      st.PreviousNodes=cur;
+      return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
+    }))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void));
+  }))as any)as ((a:AsyncBody<void>) => void)):SyncElemNodesNextFrame_1(childrenOnly, st);
 }
 function PerformSyncUpdate_1(childrenOnly:boolean, st:RunState, doc:DocNode):void {
   const cur:NodeSet_1=FindAll_1(doc);
@@ -5172,7 +5099,7 @@ function Sync_3(doc:DocNode):void {
         iter_3<[Element, Dyn]>((t_1:[Element, Dyn]) => {
           Sync_2(t_1[0], t_1[1]);
         }, ((t as {Els:((Node | DocNode))[],Dirty:boolean,Holes:(DocElemNode)[],Attrs:([Element, Dyn])[],Render?:((a:Element) => void),El?:Element})).Attrs);
-        AfterRender_2((((t as {Els:((Node | DocNode))[],Dirty:boolean,Holes:(DocElemNode)[],Attrs:([Element, Dyn])[],Render?:((a:Element) => void),El?:Element})as any)as DocElemNode));
+        AfterRender_2(((t as any)as DocElemNode));
         return;
       }
       else {
@@ -5262,37 +5189,28 @@ class Runner_1<T0>{
     });
   }
   EqualMsgAsync<T1>(actual:((a:T0) => any), expected:((a:T0) => T1), message:string):Runner<T0> {
-    return this.AddTestAsync((_1, _2) => {
-      const f=() => {
-        const expected_1:T1=expected(_2);
-        const x=actual(_2);
-        const f_1=(a:T1) => {
-          _1.pushResult({
-            result:Equals_1<T1>(a, expected_1), 
-            actual:a, 
-            expected:expected_1, 
-            message:message
-          });
-          return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-        };
-        return(((Bind_2<any, any>(((x as any)as ((a:AsyncBody<any>) => void)), (_3, _4) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_3))(_4)))as any)as ((a:AsyncBody<void>) => void));
-      };
-      return(((Delay_1<any>((_3, _4) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_3))(_4)))as any)as ((a:AsyncBody<void>) => void));
-    });
+    return this.AddTestAsync((_1, _2) =>(((Delay_1<void>(() => {
+      const expected_1:T1=expected(_2);
+      return(((Bind_2<T1, void>((((actual(_2))as any)as ((a:AsyncBody<T1>) => void)), (a:T1) => {
+        _1.pushResult({
+          result:Equals_1<T1>(a, expected_1), 
+          actual:a, 
+          expected:expected_1, 
+          message:message
+        });
+        return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
+      }))as any)as ((a:AsyncBody<void>) => void));
+    }))as any)as ((a:AsyncBody<void>) => void)));
   }
   For<T1>(y:((a:T0) => Runner<T1>)):Runner<T1> {
     return((Runner_1.Runner<T1>((asserter) => {
       const m:FSharpChoice<T0, any>=this.Invoke(asserter);
       if(m.$==1){
         const a=((m as any)).$0;
-        const f=() => {
-          const f_1=(a_1:T0) => {
-            const m_1:FSharpChoice<T1, any>=y(a_1).Invoke(asserter);
-            return m_1.$==1?((((m_1 as any)).$0)as ((a:AsyncBody<T1>) => void)):(((Return_1<T1>(((((m_1 as any)).$0)as T1)))as any)as ((a:AsyncBody<T1>) => void));
-          };
-          return(((Bind_2<any, any>((((a as ((a:AsyncBody<T0>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void));
-        };
-        return((Choice2Of2_1<T1, ((a:AsyncBody<T1>) => void)>((((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T1, ((a:AsyncBody<T1>) => void)>);
+        return((Choice2Of2_1<T1, ((a:AsyncBody<T1>) => void)>((((Delay_1<T1>(() =>(((Bind_2<T0, T1>((a as ((a:AsyncBody<T0>) => void)), (a_1:T0) => {
+          const m_1:FSharpChoice<T1, any>=y(a_1).Invoke(asserter);
+          return m_1.$==1?((((m_1 as any)).$0)as ((a:AsyncBody<T1>) => void)):(((Return_1<T1>(((((m_1 as any)).$0)as T1)))as any)as ((a:AsyncBody<T1>) => void));
+        }))as any)as ((a:AsyncBody<T1>) => void))))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T1, ((a:AsyncBody<T1>) => void)>);
       }
       else return y(((((m as any)).$0)as T0)).Invoke(asserter);
     }))as Runner<T1>);
@@ -5309,22 +5227,17 @@ class Runner_1<T0>{
     });
   }
   EqualAsync<T1>(actual:((a:T0) => any), expected:((a:T0) => T1)):Runner<T0> {
-    return this.AddTestAsync((_1, _2) => {
-      const f=() => {
-        const expected_1:T1=expected(_2);
-        const x=actual(_2);
-        const f_1=(a:T1) => {
-          _1.pushResult({
-            result:Equals_1<T1>(a, expected_1), 
-            actual:a, 
-            expected:expected_1
-          });
-          return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
-        };
-        return(((Bind_2<any, any>(((x as any)as ((a:AsyncBody<any>) => void)), (_3, _4) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_3))(_4)))as any)as ((a:AsyncBody<void>) => void));
-      };
-      return(((Delay_1<any>((_3, _4) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_3))(_4)))as any)as ((a:AsyncBody<void>) => void));
-    });
+    return this.AddTestAsync((_1, _2) =>(((Delay_1<void>(() => {
+      const expected_1:T1=expected(_2);
+      return(((Bind_2<T1, void>((((actual(_2))as any)as ((a:AsyncBody<T1>) => void)), (a:T1) => {
+        _1.pushResult({
+          result:Equals_1<T1>(a, expected_1), 
+          actual:a, 
+          expected:expected_1
+        });
+        return(((Return_1<void>(void 0))as any)as ((a:AsyncBody<void>) => void));
+      }))as any)as ((a:AsyncBody<void>) => void));
+    }))as any)as ((a:AsyncBody<void>) => void)));
   }
   static Zero<T0>():Runner<T0> {
     return((Runner_1.Runner<T0>((asserter?) =>((Choice1Of2_1<T0, ((a:AsyncBody<T0>) => void)>(void 0))as FSharpChoice<T0, ((a:AsyncBody<T0>) => void)>)))as Runner<T0>);
@@ -5345,14 +5258,7 @@ class Runner_1<T0>{
     return Create_6(Runner_1, {$:0, $0:Item});
   }
   AddTestAsync(t:((a:any, b:T0) => any)):Runner<T0> {
-    return((Runner_1.Runner<T0>((asserter) => MapAsync_5<T0, T0, T0>((args:T0) => {
-      const f=() => {
-        const x=t(asserter, args);
-        const f_1=() =>(((Return_1<T0>(args))as any)as ((a:AsyncBody<T0>) => void));
-        return(((Bind_2<any, any>(((x as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
-      };
-      return(((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
-    }, this.Invoke(asserter))))as Runner<T0>);
+    return((Runner_1.Runner<T0>((asserter) => MapAsync_5<T0, T0, T0>((args:T0) =>(((Delay_1<T0>(() =>(((Bind_2<void, T0>((((t(asserter, args))as any)as ((a:AsyncBody<void>) => void)), () =>(((Return_1<T0>(args))as any)as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void))))as any)as ((a:AsyncBody<T0>) => void)), this.Invoke(asserter))))as Runner<T0>);
   }
   $:number;
   $0;
@@ -5363,29 +5269,21 @@ function WithTimeout_1<T0, T1>(timeOut:T0, a:T1):T1 {
 function Map_8<T0, T1>(f:((a:T0) => T1), x:FSharpChoice<T0, any>):FSharpChoice<T1, any> {
   if(x.$==1){
     const args=((x as any)).$0;
-    const f_1=() => {
-      const f_2=(a:T0) =>(((Return_1<T1>(f(a)))as any)as ((a:AsyncBody<T1>) => void));
-      return(((Bind_2<any, any>((((args as ((a:AsyncBody<T0>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void));
-    };
-    return((Choice2Of2_1<T1, ((a:AsyncBody<T1>) => void)>((((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T1, ((a:AsyncBody<T1>) => void)>);
+    return((Choice2Of2_1<T1, ((a:AsyncBody<T1>) => void)>((((Delay_1<T1>(() =>(((Bind_2<T0, T1>((args as ((a:AsyncBody<T0>) => void)), (a:T0) =>(((Return_1<T1>(f(a)))as any)as ((a:AsyncBody<T1>) => void))))as any)as ((a:AsyncBody<T1>) => void))))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T1, ((a:AsyncBody<T1>) => void)>);
   }
   else return((Choice1Of2_1<T1, ((a:AsyncBody<T1>) => void)>(f(((((x as any)).$0)as T0))))as FSharpChoice<T1, ((a:AsyncBody<T1>) => void)>);
 }
 function MapAsync_5<T0, T1, T2>(f:((a:T0) => any), x:FSharpChoice<T0, any>):FSharpChoice<T2, any> {
   if(x.$==1){
     const args=((x as any)).$0;
-    const f_1=() => {
-      const f_2=(a:T0) => f(a);
-      return(((Bind_2<any, any>((((args as ((a:AsyncBody<T0>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void));
-    };
-    return((Choice2Of2_1<T2, ((a:AsyncBody<T1>) => void)>((((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T2, ((a:AsyncBody<T1>) => void)>);
+    return((Choice2Of2_1<T2, ((a:AsyncBody<T1>) => void)>((((Delay_1<T1>(() =>(((Bind_2<T0, T1>((args as ((a:AsyncBody<T0>) => void)), (a:T0) => f(a)))as any)as ((a:AsyncBody<T1>) => void))))as any)as ((a:AsyncBody<T1>) => void))))as FSharpChoice<T2, ((a:AsyncBody<T1>) => void)>);
   }
   else return((Choice2Of2_1<T2, ((a:AsyncBody<T1>) => void)>(f(((((x as any)).$0)as T0))))as FSharpChoice<T2, ((a:AsyncBody<T1>) => void)>);
 }
-function Delay_1<T0>(mk:((a:void, b:AsyncBody<T0>) => void)):((a:AsyncBody<T0>) => void) {
+function Delay_1<T0>(mk:((a?:void) => any)):((a:AsyncBody<T0>) => void) {
   return(c:AsyncBody<T0>) => {
     try {
-      mk(void 0, c);
+      ((((mk())as any)as ((a:AsyncBody<T0>) => void)))(c);
     }
     catch(e){
       c.k(((No_1<T0>(e))as Result<T0>));
@@ -5422,14 +5320,14 @@ function FromContinuations_1<T0>(subscribe:((a:((a:T0) => void), b:((a:Error) =>
     });
   };
 }
-function Bind_2<T0, T1>(r:((a:AsyncBody<T0>) => void), f:((a:T0, b:AsyncBody<T1>) => void)):((a:AsyncBody<T1>) => void) {
+function Bind_2<T0, T1>(r:((a:AsyncBody<T0>) => void), f:((a:T0) => any)):((a:AsyncBody<T1>) => void) {
   return checkCancel_1<T1>((c:AsyncBody<T1>) => {
     r(New_19((a:Result<T0>) => {
       if(a.$==0){
         const x=((a as any)).$0;
         scheduler_1().Fork(() => {
           try {
-            f((x as T0), c);
+            ((((f((x as T0)))as any)as ((a:AsyncBody<T1>) => void)))(c);
           }
           catch(e){
             c.k(((No_1<T1>(e))as Result<T1>));
@@ -5493,19 +5391,19 @@ function TryFinally_1<T0>(run:((a:AsyncBody<T0>) => void), f:((a?:void) => void)
     }, c.ct));
   };
 }
-function TryWith_1<T0>(r:((a:AsyncBody<T0>) => void), f:((a:Error, b:AsyncBody<T0>) => void)):((a:AsyncBody<T0>) => void) {
+function TryWith_1<T0>(r:((a:AsyncBody<T0>) => void), f:((a:Error) => any)):((a:AsyncBody<T0>) => void) {
   return(c:AsyncBody<T0>) => {
     r(New_19((a:Result<T0>) => {
       if(a.$==0)c.k(((Ok_1<T0>(((((a as any)).$0)as T0)))as Result<T0>));
       else if(a.$==1){
         try {
-          f(((((a as any)).$0)as Error), c);
+          ((((f(((((a as any)).$0)as Error)))as any)as ((a:AsyncBody<T0>) => void)))(c);
         }
         catch(e){
-          c.k(((a as any)as Result<T0>));
+          c.k(a);
         }
       }
-      else c.k(((a as any)as Result<T0>));
+      else c.k(a);
     }, c.ct));
   };
 }
@@ -5525,9 +5423,12 @@ function checkCancel_1<T0>(r:((a:AsyncBody<T0>) => void)):((a:AsyncBody<T0>) => 
   };
 }
 function Register_1(ct:CT, callback:((a?:void) => void)):IDisposable {
-  if(ct===noneCT_1())return{Dispose(){
-    return void 0;
-  }};
+  if(ct===noneCT_1()||ct.c){
+    ct.c?callback():void 0;
+    return{Dispose(){
+      return void 0;
+    }};
+  }
   else {
     const i:number=ct.r.push(callback)-1|0;
     return{Dispose(){
@@ -5536,7 +5437,7 @@ function Register_1(ct:CT, callback:((a?:void) => void)):IDisposable {
   }
 }
 function cancel_1<T0>(c:AsyncBody<T0>):void {
-  c.k(((Cc_1<T0>(new OperationCanceledException("New_1", (((c.ct)as any)as {c:boolean,r:((() => void))[]}))))as Result<T0>));
+  c.k(((Cc_1<T0>(new OperationCanceledException(null, null, (((c.ct)as any)as {c:boolean,r:((() => void))[]}))))as Result<T0>));
 }
 function defCTS_1():[CancellationTokenSource] {
   return _c_17.defCTS;
@@ -5568,25 +5469,22 @@ class Event_2<T0>{
     const a:(((a:any, b:T0) => void))[]=((((this.Handlers)as any)as (((a:any, b:T0) => void))[])).slice();
     for(let i=0, _1=a.length-1|0;i<=_1;i++)(get_1<((a:any, b:T0) => void)>(a, i))(null, x);
   }
-  Subscribe_1(observer_2:IObserver<T0>):IDisposable {
+  Dispose():void { }
+  Subscribe(observer_2:IObserver<T0>):IDisposable {
     const this_1=this;
     const h=(a, x:T0) => observer_2.OnNext(x);
-    this.AddHandler_1(h);
+    ((this as IDelegateEvent<((a:any, b:T0) => void)>)).AddHandler(h);
     return{Dispose(){
-      return this_1.RemoveHandler_1(h);
+      return((this_1 as IDelegateEvent<((a:any, b:T0) => void)>)).RemoveHandler(h);
     }};
   }
-  AddHandler_1(h:((a:any, b:T0) => void)):void {
+  AddHandler(h:((a:any, b:T0) => void)):void {
     ((((this.Handlers)as any)as (((a:any, b:T0) => void))[])).push(h);
   }
-  RemoveHandler_1(h:((a:any, b:T0) => void)):void {
+  RemoveHandler(h:((a:any, b:T0) => void)):void {
     const o:FSharpOption<number>=tryFindIndex_3<((a:any, b:T0) => void)>((y:((a:any, b:T0) => void)) => Equals_1<((a:any, b:T0) => void)>(h, y), ((this.Handlers)as IEnumerable<((a:any, b:T0) => void)>));
     if(o==null){ }
     else((((this.Handlers)as any)as (((a:any, b:T0) => void))[])).splice(((((o as any)).$0)as number), 1);
-  }
-  Dispose():void { }
-  Subscribe(observer_2:IObserver<T0>):IDisposable {
-    return this.Subscribe_1(observer_2);
   }
   static New<T0>(Handlers:(((a:any, b:T0) => void))[]):Event_2<T0> {
     return Create_6(Event_2, {Handlers:Handlers});
@@ -5598,7 +5496,7 @@ function ofSeqNonCopying_1<T0>(xs:IEnumerable<T0>):(T0)[] {
   else if((xs as any)===null)return[];
   else {
     const q:(T0)[]=[];
-    const o:IEnumerator_1<T0>=Get_2<T0>(((xs as any)as IEnumerable<T0>));
+    const o:IEnumerator_1<T0>=Get_2<T0>(xs);
     try {
       while(o.MoveNext())
         q.push(o.Current);
@@ -5610,7 +5508,7 @@ function ofSeqNonCopying_1<T0>(xs:IEnumerable<T0>):(T0)[] {
   }
 }
 function TreeReduce_1<T0>(defaultValue:T0, reduction:((a:T0, b:T0) => T0), array:(T0)[]):T0 {
-  const l:number=length_3<any>(((array as any)as any[]));
+  const l:number=array.length;
   function loop(off:number){
     return(len:number) => {
       switch(len<=0?0:len===1?off>=0&&off<l?1:2:2){
@@ -5631,7 +5529,7 @@ function mapInPlace_2<T0, T1>(f:((a:T0) => T1), arr:(T0)[]):(T1)[] {
   return((arr as any)as (T1)[]);
 }
 function MapTreeReduce_1<T0, T1>(mapping:((a:T0) => T1), defaultValue:T1, reduction:((a:T1, b:T1) => T1), array:(T0)[]):T1 {
-  const l:number=length_3<any>(((array as any)as any[]));
+  const l:number=array.length;
   function loop(off:number){
     return(len:number) => {
       switch(len<=0?0:len===1?off>=0&&off<l?1:2:2){
@@ -5721,7 +5619,7 @@ function Obsolete_1<T0>(sn:Snap<T0>):void {
   const m:SnapState<T0>=sn.s;
   if(!(m==null||(m!=null&&m.$==2?(_1=((((m as any)).$1)as ((ISnap | ((a?:void) => void)))[]),false):m!=null&&m.$==3?(_1=((((m as any)).$1)as ((ISnap | ((a?:void) => void)))[]),false):true))){
     sn.s=null;
-    for(let i=0, _2=length_3<any>(((_1 as any)as any[]))-1|0;i<=_2;i++){
+    for(let i=0, _2=_1.length-1|0;i<=_2;i++){
       const o=get_1<(ISnap | ((a?:void) => void))>(_1, i);
       if(typeof o=="object")(((sn_1:ISnap) => {
         Obsolete_1<any>(((sn_1 as any)as Snap<any>));
@@ -5769,48 +5667,15 @@ class DynamicAttrNode<T0>extends Object_1 {
 }
 class ArgumentException extends Error {
   paramName:string;
-  static New_2(message:string):ArgumentException {
-    return new ArgumentException("New_2", message);
-  }
-  static New(message:string, paramName:string):ArgumentException {
-    return new ArgumentException("New", message, paramName);
-  }
-  constructor(i:"New_2", message:string)
-  constructor(i:"New", message:string, paramName:string)
-  constructor(i, _1?, _2?){
-    let message;
-    if(i=="New_2"){
-      message=_1;
-      i="New";
-      _1=message;
-      _2=null;
-    }
-    const message_1=_1;
-    const paramName=_2;
-    super(paramName==null?message_1:message_1+" (Parameter '"+paramName+"')");
+  constructor(message:string, paramName:string, innerExn:Error){
+    super((message==null?"Value does not fall within the expected range.":message)+(paramName==null?"":" (Parameter '"+paramName+"')"));
+    ((this as any)).inner=innerExn;
     this.paramName=paramName;
   }
 }
 class ArgumentOutOfRangeException extends ArgumentException {
-  static New_2(paramName:string):ArgumentOutOfRangeException {
-    return new ArgumentOutOfRangeException("New_2", paramName);
-  }
-  static New(paramName:string, message:string):ArgumentOutOfRangeException {
-    return new ArgumentOutOfRangeException("New", paramName, message);
-  }
-  constructor(i:"New_2", paramName:string)
-  constructor(i:"New", paramName:string, message:string)
-  constructor(i, _1?, _2?){
-    let paramName;
-    if(i=="New_2"){
-      paramName=_1;
-      i="New";
-      _1=paramName;
-      _2="Specified argument was out of the range of valid values.";
-    }
-    const paramName_1=_1;
-    const message=_2;
-    super("New", message, paramName_1);
+  constructor(paramName:string, message:string){
+    super(message==null?"Specified argument was out of the range of valid values.":message, paramName, null);
   }
 }
 class ArrayStorage<T0>extends Object_1 {
@@ -5960,13 +5825,16 @@ class AnimatedAttrNode<T0>extends Object_1 {
   }
 }
 function notPresent_1<T0>():T0 {
-  throw((new KeyNotFoundException("New_1"))as Error);
+  throw((new KeyNotFoundException(null))as Error);
+}
+function alreadyAdded_1<T0>():T0 {
+  throw((new ArgumentException("An item with the same key has already been added.", null, null))as Error);
 }
 function convertTextNode_1(n:Node):void {
   let m:string[]=null;
   let li:number=0;
   const s:string=n.textContent;
-  const strRE:RegExp=new RegExp(TextHoleRE_1(), "g");
+  const strRE=new RegExp(TextHoleRE_1(), "g");
   while(m=strRE.exec(s),m!==null)
     {
       n.parentNode.insertBefore(((globalThis.document.createTextNode(string_1(s, ((Some_1<number>(li))as FSharpOption<number>), ((Some_1<number>((strRE.lastIndex-get_1<string>(m, 0).length|0)-1|0))as FSharpOption<number>))))as Node), n);
@@ -6005,7 +5873,7 @@ function removeHolesExcept_1(instance:Element, dontRemove:HashSet<string>):void 
     if(!dontRemove.Contains(e.getAttribute("ws-replace")))e.parentNode.removeChild((e as Node));
   });
   foreachNotPreserved_1(instance, "[ws-on]", (e:Element) => {
-    e.setAttribute("ws-on", concat_1(" ", ((filter_5<string>((x:string) => dontRemove.Contains(get_1<string>(SplitChars_1(((x as any)as string), [":"], 1), 1)), SplitChars_1((((e.getAttribute("ws-on"))as any)as string), [" "], 1)))as IEnumerable<string>)));
+    e.setAttribute("ws-on", concat_1(" ", ((filter_5<string>((x:string) => dontRemove.Contains(get_1<string>(SplitChars_1(x, [":"], 1), 1)), SplitChars_1((((e.getAttribute("ws-on"))as any)as string), [" "], 1)))as IEnumerable<string>)));
   });
   foreachNotPreserved_1(instance, "[ws-attr-holes]", (e:Element) => {
     const holeAttrs:string[]=SplitChars_1((((e.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
@@ -6047,7 +5915,7 @@ function mapHoles_1(t:Element, mappings:Dictionary<string, string>):void {
   run("ws-var");
   foreachNotPreserved_1(t, "[ws-on]", (e:Element) => {
     e.setAttribute("ws-on", concat_1(" ", ((map_5<string, string>((x:string) => {
-      const a:string[]=SplitChars_1(((x as any)as string), [":"], 1);
+      const a:string[]=SplitChars_1(x, [":"], 1);
       let o:string=null;
       const m:[boolean, string]=([mappings.TryGetValue(get_1<string>(a, 1), {get:() => o, set:(v:string) => {
         o=v;
@@ -6121,7 +5989,7 @@ function string_1(source:string, start:FSharpOption<number>, finish:FSharpOption
   }
 }
 function insufficientArg_1<T0>():T0 {
-  throw((new ArgumentException("New_2", "The input sequence has an insufficient number of elements."))as Error);
+  throw((new ArgumentException("The input sequence has an insufficient number of elements.", null, null))as Error);
 }
 function mapiInPlace_1<T0, T1>(f:((a:number, b:T0) => T1), arr:(T0)[]):(T1)[] {
   for(let i=0, _1=arr.length-1|0;i<=_1;i++)arr[i]=(((f(i, arr[i]))as any)as T0);
@@ -6131,15 +5999,15 @@ function mapInPlace_3<T0, T1>(f:((a:T0) => T1), arr:(T0)[]):void {
   for(let i=0, _1=arr.length-1|0;i<=_1;i++)arr[i]=(((f(arr[i]))as any)as T0);
 }
 function nonNegative_1<T0>():T0 {
-  throw((new ArgumentException("New_2", "The input must be non-negative."))as Error);
+  throw((new ArgumentException("The input must be non-negative.", null, null))as Error);
 }
 function insufficient_1<T0>():T0 {
-  throw((new InvalidOperationException("New_2", "The input sequence has an insufficient number of elements."))as Error);
+  throw((new InvalidOperationException("The input sequence has an insufficient number of elements.", null))as Error);
 }
 function arrContains_1<T0>(item:T0, arr:(T0)[]):boolean {
   let c:boolean=true;
   let i:number=0;
-  const l:number=length_3<any>(((arr as any)as any[]));
+  const l:number=arr.length;
   while(c&&i<l)
     if(Equals_1<T0>(arr[i], item))c=false;
     else i=i+1|0;
@@ -6170,14 +6038,10 @@ function BatchUpdatesEnabled_1():boolean {
 function StartProcessor_1(procAsync):((a?:void) => void) {
   let st:number=0;
   function work(){
-    const f=() => {
-      const f_1=() => {
-        const m:any=st;
-        return m===1?(st=0,(((Zero_1())as any)as ((a:AsyncBody<void>) => void))):m===2?(st=1,work()):(((Zero_1())as any)as ((a:AsyncBody<void>) => void));
-      };
-      return(((Bind_2<any, any>(((procAsync as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_1 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
-    };
-    return(((Delay_1<any>((_1, _2) =>((((f as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<void>) => void));
+    return(((Delay_1<void>(() =>(((Bind_2<void, void>(((procAsync as any)as ((a:AsyncBody<void>) => void)), () => {
+      const m:any=st;
+      return m===1?(st=0,(((Zero_1())as any)as ((a:AsyncBody<void>) => void))):m===2?(st=1,work()):(((Zero_1())as any)as ((a:AsyncBody<void>) => void));
+    }))as any)as ((a:AsyncBody<void>) => void))))as any)as ((a:AsyncBody<void>) => void));
   }
   return() => {
     const m:any=st;
@@ -6254,21 +6118,8 @@ function observer_1<T0>(h:((a:T0) => void)):IObserver<T0> {
   };
 }
 class IndexOutOfRangeException extends Error {
-  static New_1():IndexOutOfRangeException {
-    return new IndexOutOfRangeException("New_1");
-  }
-  static New(message:string):IndexOutOfRangeException {
-    return new IndexOutOfRangeException("New", message);
-  }
-  constructor(i:"New_1")
-  constructor(i:"New", message:string)
-  constructor(i, _1?){
-    if(i=="New_1"){
-      i="New";
-      _1="Index was outside the bounds of the array.";
-    }
-    const message=_1;
-    super(message);
+  constructor(message:string){
+    super(message==null?"Index was outside the bounds of the array.":message);
   }
 }
 function New_17(DynElem:Element, DynFlags:number, DynNodes:(IAttrNode)[], OnAfterRender_2:FSharpOption<((a:Element) => void)>):Dyn {
@@ -6405,7 +6256,7 @@ function Finalize_1(a:Anim_1):void {
 }
 function ConcatActions_1(xs:IEnumerable<{Compute:((a:number) => void),Duration:number}>):{Compute:((a:number) => void),Duration:number} {
   const xs_1:({Compute:((a:number) => void),Duration:number})[]=ofSeqNonCopying_1<{Compute:((a:number) => void),Duration:number}>(xs);
-  const m:number=length_3<any>(((xs_1 as any)as any[]));
+  const m:number=xs_1.length;
   if(m===0)return Const_5<void>(void 0);
   else if(m===1)return get_1<{Compute:((a:number) => void),Duration:number}>(xs_1, 0);
   else {
@@ -6494,7 +6345,7 @@ function FindAll_1(doc:DocNode):NodeSet_1 {
     return recF(1, el);
   }
   loop(doc);
-  return((NodeSet_1(new HashSet<DocElemNode>("New_1", (q as IEnumerable<DocElemNode>))))as NodeSet_1);
+  return((NodeSet_1(new HashSet<DocElemNode>("FromEnumerable", (q as IEnumerable<DocElemNode>))))as NodeSet_1);
 }
 function NodeSet_1(Item:HashSet<DocElemNode>):NodeSet_1 {
   return{$:0, $0:Item};
@@ -6591,29 +6442,10 @@ class Scheduler extends Object_1 {
 }
 class OperationCanceledException extends Error {
   ct:{c:boolean,r:((() => void))[]};
-  static New_1(ct:{c:boolean,r:((() => void))[]}):OperationCanceledException {
-    return new OperationCanceledException("New_1", ct);
-  }
-  static New(message:string, inner:Error, ct:{c:boolean,r:((() => void))[]}):OperationCanceledException {
-    return new OperationCanceledException("New", message, inner, ct);
-  }
-  constructor(i:"New_1", ct:{c:boolean,r:((() => void))[]})
-  constructor(i:"New", message:string, inner:Error, ct:{c:boolean,r:((() => void))[]})
-  constructor(i, _1?, _2?, _3?){
-    let ct;
-    if(i=="New_1"){
-      ct=_1;
-      i="New";
-      _1="The operation was canceled.";
-      _2=null;
-      _3=ct;
-    }
-    const message=_1;
-    const inner=_2;
-    const ct_1=_3;
-    super(message);
+  constructor(message:string, inner:Error, ct:{c:boolean,r:((() => void))[]}){
+    super(message==null?"The operation was canceled.":message);
     ((this as any)).inner=inner;
-    this.ct=ct_1;
+    this.ct=ct;
   }
 }
 interface Union1Of2<T0, T1>{
@@ -6690,13 +6522,14 @@ let _c_13=Lazy((_i) => {
         ((el as any)).value=(((new Date(i)).toLocaleString())as any);
       };
       this.DateTimeGetUnchecked=(el:Element) => {
-        let o:number, m:[boolean, number];
+        let o:number;
         const s_8:string=((el as any)).value;
         if(isBlank_1(s_8))return((Some_1<number>(CreateUnchecked_1(1, 1, 1, 0, 0, 0, 0)))as FSharpOption<number>);
         else {
           o=0;
-          const m_1:FSharpOption<number>=TryParse_5(s_8);
-          m=([m_1!=null&&m_1.$==1&&(o=((((((m_1 as any)).$0)as number)as any)as number),true), o]as [boolean, number]);
+          const m:[boolean, number]=([TryParseTo_1(s_8, {get:() => o, set:(v:number) => {
+            o=v;
+          }}), o]as [boolean, number]);
           return m[0]?((Some_1<number>(m[1]))as FSharpOption<number>):null;
         }
       };
@@ -6921,32 +6754,15 @@ let _c_17=Lazy((_i) => {
 type _c_17 = InstanceType<typeof _c_17>
 type $StartupCode_Concurrency = InstanceType<typeof _c_17>
 function Clear_1(a):void {
-  a.splice(0, length_3<any>(((((a as any)as (any)[])as any)as any[])));
+  a.splice(0, (((a as any)as (any)[])).length);
 }
 function Dequeue_1(queue){
-  if(length_3<any>(((((queue as any)as (any)[])as any)as any[]))===0)throw((new InvalidOperationException("New_2", "Queue empty."))as Error);
+  if((((queue as any)as (any)[])).length===0)throw((new InvalidOperationException("Queue empty.", null))as Error);
   return(((queue as any)as (any)[])).shift();
 }
 class InvalidOperationException extends Error {
-  static New_2(message:string):InvalidOperationException {
-    return new InvalidOperationException("New_2", message);
-  }
-  static New(message:string, innerExn:Error):InvalidOperationException {
-    return new InvalidOperationException("New", message, innerExn);
-  }
-  constructor(i:"New_2", message:string)
-  constructor(i:"New", message:string, innerExn:Error)
-  constructor(i, _1?, _2?){
-    let message;
-    if(i=="New_2"){
-      message=_1;
-      i="New";
-      _1=message;
-      _2=null;
-    }
-    const message_1=_1;
-    const innerExn=_2;
-    super(message_1);
+  constructor(message:string, innerExn:Error){
+    super(message==null?"Operation is not valid due to the current state of the object.":message);
     ((this as any)).inner=innerExn;
   }
 }
@@ -6954,28 +6770,15 @@ function isBlank_1(s:string):boolean {
   return forall_5(IsWhiteSpace_1, s);
 }
 class KeyNotFoundException extends Error {
-  static New_1():KeyNotFoundException {
-    return new KeyNotFoundException("New_1");
-  }
-  static New(message:string):KeyNotFoundException {
-    return new KeyNotFoundException("New", message);
-  }
-  constructor(i:"New_1")
-  constructor(i:"New", message:string)
-  constructor(i, _1?){
-    if(i=="New_1"){
-      i="New";
-      _1="The given key was not present in the dictionary.";
-    }
-    const message=_1;
-    super(message);
+  constructor(message:string){
+    super(message==null?"The given key was not present in the dictionary.":message);
   }
 }
 function Filter_3<T0>(ok:((a:T0) => boolean), set_2:HashSet<T0>):HashSet<T0> {
-  return new HashSet<T0>("New_1", ((filter_5<T0>(ok, ToArray_5<T0>(set_2)))as IEnumerable<T0>));
+  return new HashSet<T0>("FromEnumerable", ((filter_5<T0>(ok, ToArray_5<T0>(set_2)))as IEnumerable<T0>));
 }
 function Except_5<T0>(excluded:HashSet<T0>, included:HashSet<T0>):HashSet<T0> {
-  const set_2:HashSet<T0>=new HashSet<T0>("New_1", ((ToArray_5<T0>(included))as IEnumerable<T0>));
+  const set_2=new HashSet<T0>("FromEnumerable", ((ToArray_5<T0>(included))as IEnumerable<T0>));
   set_2.ExceptWith(((ToArray_5<T0>(excluded))as IEnumerable<T0>));
   return set_2;
 }
@@ -6985,12 +6788,11 @@ function ToArray_5<T0>(set_2:HashSet<T0>):(T0)[] {
   return arr;
 }
 function Intersect_3<T0>(a:HashSet<T0>, b:HashSet<T0>):HashSet<T0> {
-  const set_2:HashSet<T0>=new HashSet<T0>("New_1", ((ToArray_5<T0>(a))as IEnumerable<T0>));
+  const set_2=new HashSet<T0>("FromEnumerable", ((ToArray_5<T0>(a))as IEnumerable<T0>));
   set_2.IntersectWith(((ToArray_5<T0>(b))as IEnumerable<T0>));
   return set_2;
 }
 class CancellationTokenSource extends Object_1 {
-  init:number;
   c:boolean;
   pending:FSharpOption<any>;
   r:(((a?:void) => void))[];
@@ -6999,7 +6801,6 @@ class CancellationTokenSource extends Object_1 {
     this.c=false;
     this.pending=null;
     this.r=[];
-    this.init=1;
   }
 }
 function IsWhiteSpace_1(c:string):boolean {
@@ -7009,6 +6810,10 @@ function CreateUnchecked_1(y:number, mo:number, d:number, h:number, m:number, s:
   const d_1=new Date(y, mo-1, d, h, m, s, ms);
   if(y<99)d_1.setFullYear(y);
   return d_1.getTime();
+}
+function TryParseTo_1(s:string, res:any):boolean {
+  const m:FSharpOption<number>=TryParse_5(s);
+  return m!=null&&m.$==1?(res.set(((((m as any)).$0)as number)),true):(res.set(CreateUnchecked_1(1, 1, 1, 0, 0, 0, 0)),false);
 }
 function TryParse_5(s:string):FSharpOption<number> {
   const d:number=Date.parse(s);
@@ -7031,7 +6836,7 @@ function Children_1(elem:Element, delims:FSharpOption<[Node, Node]>):DomNodes_1 
         a.push(n);
         n=n.nextSibling;
       }
-    return((DomNodes_1(((a as any)as Node[])))as DomNodes_1);
+    return((DomNodes_1(a))as DomNodes_1);
   }
   else {
     const _1=elem.childNodes.length;
@@ -7156,7 +6961,6 @@ type themeStorageKey_1 = any
 type theme_1 = any
 type applyTheme_1 = any
 type Map_5 = any
-type Trim_1 = any
 type formField_1 = any
 type DynamicClassPred_1 = any
 type Map2_2 = any
@@ -7164,7 +6968,7 @@ type SubstringChecked_1 = any
 type Create_3 = any
 type ofArray_1 = any
 type New_11 = any
-type length_2 = any
+type length_1 = any
 type filter_3 = any
 type Join_2 = any
 type MapCached_1 = any
@@ -7179,16 +6983,15 @@ type AnimatedStyle_1 = any
 type New_12 = any
 type New_13 = any
 type planText_1 = any
-type length_3 = any
 type DynamicStyle_1 = any
 type toSafe_1 = any
 type NamedTemplate_1 = any
 type afterUpdate_1 = any
-type Return_1 = any
-type Bind_2 = any
-type FromContinuations_1 = any
-type Sleep_1 = any
 type Delay_1 = any
+type Bind_2 = any
+type Sleep_1 = any
+type FromContinuations_1 = any
+type Return_1 = any
 type mount_1 = any
 type trigger_1 = any
 type unmount_1 = any
@@ -7424,6 +7227,7 @@ type tryPick_1 = any
 type filter_5 = any
 type notPresent_1 = any
 type pick_1 = any
+type alreadyAdded_1 = any
 type SetFlags_1 = any
 type MapTreeReduce_1 = any
 type Flags_1 = any
@@ -7446,10 +7250,10 @@ type defaultWrap_1 = any
 type rxhtmlTag_1 = any
 type InsertAt_1 = any
 type RemoveNode_1 = any
-type WithTimeout_1 = any
-type TryWith_1 = any
-type TryFinally_1 = any
 type Start_1 = any
+type TryFinally_1 = any
+type TryWith_1 = any
+type WithTimeout_1 = any
 type CreateElemNode_1 = any
 type When_1 = any
 type MarkDone_1 = any
@@ -7470,10 +7274,8 @@ type Map3Opt3_1 = any
 type Map3Opt4_1 = any
 type Map3Opt5_1 = any
 type Map3Opt6_1 = any
-type Substring_1 = any
 type Split_1 = any
 type RegexEscape_1 = any
-type SplitWith_1 = any
 type forall_5 = any
 type protect_1 = any
 type mapInPlace_3 = any
@@ -7550,8 +7352,9 @@ type New_20 = any
 type Dequeue_1 = any
 type isBlank_1 = any
 type CreateUnchecked_1 = any
-type TryParse_5 = any
+type TryParseTo_1 = any
 type IsWhiteSpace_1 = any
+type TryParse_5 = any
 type New_21<T0> = any
 type forceLazy_1 = any
 type cachedLazy_1 = any
