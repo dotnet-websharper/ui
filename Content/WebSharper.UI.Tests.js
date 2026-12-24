@@ -160,19 +160,26 @@ function formField(labelText, control){
 function planText(p){
   return p.$==1?"Pro":p.$==2?"Team":"Free";
 }
+function afterUpdate(f){
+  const f_1=() => {
+    const f_2=() => {
+      const f_3=() => Return(f());
+      return Bind_1(FromContinuations((ok) => {
+        requestAnimationFrame(() => {
+          ok();
+        });
+      }), (_1, _2) =>(f_3(_1))(_2));
+    };
+    return Bind_1(Sleep(50), (_1, _2) =>(f_2(_1))(_2));
+  };
+  return Delay((_1, _2) =>(f_1(_1))(_2));
+}
 function mount(doc){
   const host=globalThis.document.createElement("div");
   globalThis.document.body.appendChild(host);
   LoadLocalTemplates("");
   Doc.Run(host, doc);
   return host;
-}
-function afterUpdate(f){
-  const f_1=() => {
-    const f_2=() => Return(f());
-    return Bind_1(Sleep(50), (_1, _2) =>(f_2(_1))(_2));
-  };
-  return Delay((_1, _2) =>(f_1(_1))(_2));
 }
 function trigger(el, eventName){
   el.dispatchEvent(new Event(eventName, {}));
@@ -1823,11 +1830,7 @@ let _c=Lazy((_i) => class $StartupCode_Main {
       const _12=NamedTemplate("local", Some("movedfragment"), [new Elt("child", child)]);
       LoadLocalTemplates("");
       Doc.Run(host, _12);
-      const f_1=() => {
-        const f_2=() => Return(host.textContent);
-        return Bind_1(Sleep(50), (_13, _14) =>(f_2(_13))(_14));
-      };
-      _11.Run(Runner.Yield([value, host, child, Delay((_13, _14) =>(f_1(_13))(_14))]).EqualMsgAsync((t) => t[3], () =>"beforefirstafter", "initial fragment contents").For((a) => {
+      _11.Run(Runner.Yield([value, host, child, afterUpdate(() => host.textContent)]).EqualMsgAsync((t) => t[3], () =>"beforefirstafter", "initial fragment contents").For((a) => {
         const value_1=a[0];
         value_1.Set("second");
         return Runner.Yield([value_1, a[1], a[2], a[3]]);

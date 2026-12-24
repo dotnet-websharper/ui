@@ -205,19 +205,26 @@ function formField_1(labelText:string, control:Doc):Doc {
 function planText_1(p:Plan):string {
   return p.$==1?"Pro":p.$==2?"Team":"Free";
 }
+function afterUpdate_1<T0>(f:((a?:void) => T0)){
+  const f_1=() => {
+    const f_2=() => {
+      const f_3=() =>(((Return_1<T0>(f()))as any)as ((a:AsyncBody<T0>) => void));
+      return(((Bind_2<any, any>((((((FromContinuations_1<void>((ok:((a?:void) => void), a?, a_1?) => {
+        requestAnimationFrame((a_2?) => {
+          ok();
+        });
+      }))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_3 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
+    };
+    return(((Bind_2<any, any>((((((Sleep_1(50))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
+  };
+  return(((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
+}
 function mount_1(doc:Doc):Element {
   const host:Element=globalThis.document.createElement("div");
   globalThis.document.body.appendChild((host as Node));
   LoadLocalTemplates_1("");
   Doc.Run(host, ((doc as any)as Doc));
   return host;
-}
-function afterUpdate_1<T0>(f:((a?:void) => T0)){
-  const f_1=() => {
-    const f_2=() =>(((Return_1<T0>(f()))as any)as ((a:AsyncBody<T0>) => void));
-    return(((Bind_2<any, any>((((((Sleep_1(50))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_1, _2) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
-  };
-  return(((Delay_1<any>((_1, _2) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_1))(_2)))as any)as ((a:AsyncBody<T0>) => void));
 }
 function trigger_1(el:Element, eventName:string):void {
   el.dispatchEvent(new Event(eventName, {}));
@@ -1896,11 +1903,7 @@ let _c_1=Lazy((_i) => {
         const _12=NamedTemplate_1("local", ((Some_1<string>("movedfragment"))as FSharpOption<string>), [((new Elt("child", ((child as any)as Doc)))as TemplateHole)]);
         LoadLocalTemplates_1("");
         Doc.Run(host, ((((_12 as any)as Doc)as any)as Doc));
-        const f_1=() => {
-          const f_2=() =>(((Return_1<string>(host.textContent))as any)as ((a:AsyncBody<string>) => void));
-          return(((Bind_2<any, any>((((((Sleep_1(50))as any)as ((a:AsyncBody<void>) => void))as any)as ((a:AsyncBody<any>) => void)), (_13, _14) =>((((f_2 as any)as ((a:any) => ((a:AsyncBody<any>) => void))))(_13))(_14)))as any)as ((a:AsyncBody<string>) => void));
-        };
-        _11.Run<any>(Runner_1.Yield<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>(([value, host, ((child as any)as Doc), (((Delay_1<any>((_13, _14) =>((((f_1 as any)as ((a?:void) => ((a:AsyncBody<any>) => void))))(_13))(_14)))as any)as ((a:AsyncBody<string>) => void))]as [Var<string>, Element, Doc, any])).EqualMsgAsync<string>((t:[Var<string>, Element, Doc, any]) => t[3], (t?) =>"beforefirstafter", "initial fragment contents").For<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>((a:[Var<string>, Element, Doc, any]) => {
+        _11.Run<any>(Runner_1.Yield<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>(([value, host, ((child as any)as Doc), afterUpdate_1<string>(() => host.textContent)]as [Var<string>, Element, Doc, any])).EqualMsgAsync<string>((t:[Var<string>, Element, Doc, any]) => t[3], (t?) =>"beforefirstafter", "initial fragment contents").For<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>((a:[Var<string>, Element, Doc, any]) => {
           const value_1:Var<string>=a[0];
           value_1.Set("second");
           return Runner_1.Yield<[Var<string>, Element, Doc, ((a:AsyncBody<string>) => void)]>(([value_1, a[1], a[2], a[3]]as [Var<string>, Element, Doc, any]));
@@ -7180,12 +7183,13 @@ type length_3 = any
 type DynamicStyle_1 = any
 type toSafe_1 = any
 type NamedTemplate_1 = any
-type mount_1 = any
 type afterUpdate_1 = any
 type Return_1 = any
 type Bind_2 = any
+type FromContinuations_1 = any
 type Sleep_1 = any
 type Delay_1 = any
+type mount_1 = any
 type trigger_1 = any
 type unmount_1 = any
 type isChecked_1 = any
@@ -7318,7 +7322,6 @@ type Apply_1 = any
 type BindInner_1 = any
 type UpdateWhile_1 = any
 type SnapshotOn_2 = any
-type FromContinuations_1 = any
 type Get_3 = any
 type WithInit_2 = any
 type AwaitEvent_1 = any

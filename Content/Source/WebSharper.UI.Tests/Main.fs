@@ -557,6 +557,15 @@ module Main =
             }
         }
 
+    /// Reads the DOM after the batched update of the next animation frame. The frame can come later than the 50 ms, so this
+    /// waits for a frame too: callbacks run in the order they were requested, so the update is done by then.
+    let afterUpdate (f: unit -> 'T) =
+        async {
+            do! Async.Sleep 50
+            do! Async.FromContinuations (fun (ok, _, _) -> JS.RequestAnimationFrame (fun _ -> ok ()) |> ignore)
+            return f ()
+        }
+
     let EltTest =
         TestCategory "Elt" {
 
@@ -568,10 +577,7 @@ module Main =
                 let child = value.View |> Doc.BindView (fun value -> div [] [text value])
                 Doc.NamedTemplate "local" (Some "movedfragment") [TemplateHole.Elt("child", child)]
                 |> Doc.Run host
-                let getText = async {
-                    do! Async.Sleep 50
-                    return host.TextContent
-                }
+                let getText = afterUpdate (fun () -> host.TextContent)
                 equalMsgAsync getText "beforefirstafter" "initial fragment contents"
                 value.Value <- "second"
                 equalMsgAsync getText "beforesecondafter" "updated fragment contents and order"
@@ -654,13 +660,6 @@ module Main =
 
     let unmount (host: Dom.Element) =
         host.ParentNode.RemoveChild(host) |> ignore
-
-    /// Reads the DOM after the batched update of the next animation frame.
-    let afterUpdate (f: unit -> 'T) =
-        async {
-            do! Async.Sleep 50
-            return f ()
-        }
 
     let trigger (el: Dom.Element) (eventName: string) =
         Dom.Event(eventName, New []) |> el.DispatchEvent |> ignore
