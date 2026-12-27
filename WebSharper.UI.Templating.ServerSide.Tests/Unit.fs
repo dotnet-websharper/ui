@@ -100,6 +100,14 @@ let Elt = TestCategory "Elt post-instantiation" {
     }
 }
 
+// The text holes are updated asynchronously, in an animation frame that can come later than the 50 ms
+let getUpdatedText id =
+    async {
+        do! Async.Sleep 50
+        do! Async.FromContinuations (fun (ok, _, _) -> JS.RequestAnimationFrame (fun _ -> ok ()) |> ignore)
+        return (getElt id).TextContent
+    }
+
 let Vars = TestCategory "Server-bound vars" {
 
     Test "var is bound" {
@@ -145,7 +153,7 @@ let Vars = TestCategory "Server-bound vars" {
         let multi = getElt "svt-set-multi"
         equal (multi?selectedOptions?length : int) 1
         equal (multi?selectedOptions?item(0)?value : string) "n"
-        equal (getElt "svt-out").TextContent "t||1.5|True|a|y|set on the server"
+        equalAsync (getUpdatedText "svt-out") "t||1.5|True|a|y|set on the server"
         // both are bound
         let text = getElt "svt-notype"
         text?value <- "typed"
@@ -153,14 +161,7 @@ let Vars = TestCategory "Server-bound vars" {
         let set = getElt "svt-set"
         set?value <- "changed"
         trigger set "input"
-        // the text holes are updated asynchronously, in an animation frame that can come later than the 50 ms
-        equalAsync
-            (async {
-                do! Async.Sleep 50
-                do! Async.FromContinuations (fun (ok, _, _) -> JS.RequestAnimationFrame (fun _ -> ok ()) |> ignore)
-                return (getElt "svt-out").TextContent
-            })
-            "t|typed|1.5|True|a|y|changed"
+        equalAsync (getUpdatedText "svt-out") "t|typed|1.5|True|a|y|changed"
     }
 }
 
