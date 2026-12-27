@@ -27,36 +27,40 @@ module M = WebSharper.Core.Macros
 [<JavaScript>]
 [<Name "Numeric">]
 type internal N =
+
+
     static member Parse<'T>(s: string, min: 'T, max: 'T, overflowMsg) =
+        BigIntProxyHelpers.checkInteger s
         let x : float = JS.Plus s
-        if x !==. (x -. (x %. 1)) then
-            raise (System.FormatException "Input string was not in a correct format.")
-        elif (x <. As<float> min) || (x >. As<float> max) then
+        if (x <. As<float> min) || (x >. As<float> max) then
             raise (System.OverflowException overflowMsg)
         else As<'T> x
 
     static member TryParse<'T>(s: string, min: 'T, max: 'T, r: outref<'T>) =
-        let x : float = JS.Plus s
-        let ok = x ===. (x -. (x %. 1)) && (x >=. As<float> min) && (x <=. As<float> max)
+        let x : float = if BigIntProxyHelpers.isInteger s then JS.Plus s else nan
+        let ok = (x >=. As<float> min) && (x <=. As<float> max)
         // like .NET, the out value is 0 when parsing fails
         r <- if ok then As<'T> x else As<'T> 0
         ok
 
     static member ParseBigInt<'T>(s: string, min: 'T, max: 'T, overflowMsg) =
         let x = bigint.Parse s
-        if x !==. (x -. (x %. 1L)) then
-            raise (System.FormatException "Input string was not in a correct format.")
-        elif (x <. As<bigint> min) || (x >. As<bigint> max) then
+        if (x <. As<bigint> min) || (x >. As<bigint> max) then
             raise (System.OverflowException overflowMsg)
         else As<'T> x
 
     static member TryParseBigInt<'T>(s: string, min: 'T, max: 'T, r: outref<'T>) =
         match bigint.TryParse s with
         | true, x ->
-            let ok = x ===. (x -. (x %. 1L)) && (x >=. As<bigint> min) && (x <=. As<bigint> max)
+            let ok = (x >=. As<bigint> min) && (x <=. As<bigint> max)
             r <- if ok then As<'T> x else As<'T> 0L
             ok
         | _ -> r <- As<'T> 0L; false
+
+    static member TryParseFloating<'T>(s: string, r: outref<'T>) =
+        let ok = OperatorsProxy.isFloating s
+        r <- As<'T> (if ok then OperatorsProxy.floatingValue s else 0.)
+        ok
 
     static member ParseBool(s: string) =
         match s.ToLower() with
@@ -70,6 +74,13 @@ type internal N =
         | "false" -> r <- false; true
         | _ -> r <- false; false
 
+/// Parsing and formatting always use the invariant culture, format providers are ignored
+[<Proxy(typeof<System.Globalization.CultureInfo>); Prototype false>]
+type internal CultureInfoProxy =
+
+    [<Inline "null">]
+    static member InvariantCulture = X<System.Globalization.CultureInfo>
+
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.Byte>)>]
 [<Type "number">]
@@ -81,6 +92,12 @@ type internal NB =
     static member TryParse(s: string, r: outref<System.Byte>) : bool =
         N.TryParse(s, System.Byte.MinValue, System.Byte.MaxValue, &r)
 
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.Byte = NB.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.Byte>) : bool = NB.TryParse(s, &r)
+
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.SByte>)>]
 [<Type "number">]
@@ -91,6 +108,12 @@ type internal NSB =
 
     static member TryParse(s: string, r: outref<System.SByte>) : bool =
         N.TryParse(s, System.SByte.MinValue, System.SByte.MaxValue, &r)
+
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.SByte = NSB.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.SByte>) : bool = NSB.TryParse(s, &r)
 
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.Int16>)>]
@@ -104,6 +127,12 @@ type internal NI16 =
     static member TryParse(s: string, r: outref<System.Int16>) : bool =
         N.TryParse(s, System.Int16.MinValue, System.Int16.MaxValue, &r)
 
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.Int16 = NI16.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.Int16>) : bool = NI16.TryParse(s, &r)
+
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.Int32>)>]
 [<Name "Int32">]
@@ -115,6 +144,12 @@ type internal NI32 =
 
     static member TryParse(s: string, r: outref<System.Int32>) : bool =
         N.TryParse(s, System.Int32.MinValue, System.Int32.MaxValue, &r)
+
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.Int32 = NI32.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.Int32>) : bool = NI32.TryParse(s, &r)
 
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.UInt16>)>]
@@ -128,6 +163,12 @@ type internal NUI16 =
     static member TryParse(s: string, r: outref<System.UInt16>) : bool =
         N.TryParse(s, System.UInt16.MinValue, System.UInt16.MaxValue, &r)
 
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.UInt16 = NUI16.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.UInt16>) : bool = NUI16.TryParse(s, &r)
+
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.UInt32>)>]
 [<Name "UInt32">]
@@ -140,6 +181,12 @@ type internal NUI32 =
     static member TryParse(s: string, r: outref<System.UInt32>) : bool =
         N.TryParse(s, System.UInt32.MinValue, System.UInt32.MaxValue, &r)
 
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.UInt32 = NUI32.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.UInt32>) : bool = NUI32.TryParse(s, &r)
+
 [<Macro(typeof<M.NumericMacro>)>]
 [<Proxy(typeof<System.Int64>)>]
 [<Name "Int64">]
@@ -151,6 +198,12 @@ type internal NI64 =
 
     static member TryParse(s: string, r: outref<System.Int64>) : bool =
         N.TryParseBigInt(s, System.Int64.MinValue, System.Int64.MaxValue, &r)
+
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.Int64 = NI64.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.Int64>) : bool = NI64.TryParse(s, &r)
 
     [<Inline>]
     static member Zero = 0L
@@ -169,6 +222,12 @@ type internal NUI64 =
 
     static member TryParse(s: string, r: outref<System.UInt64>) : bool =
         N.TryParseBigInt(s, System.UInt64.MinValue, System.UInt64.MaxValue, &r)
+
+    [<Inline>]
+    static member Parse(s: string, provider: System.IFormatProvider) : System.UInt64 = NUI64.Parse s
+
+    [<Inline>]
+    static member TryParse(s: string, provider: System.IFormatProvider, r: outref<System.UInt64>) : bool = NUI64.TryParse(s, &r)
 
     [<Inline>]
     static member Zero = 0UL
@@ -196,8 +255,11 @@ type internal NS =
     [<Macro(typeof<M.NumericMacro>)>]
     static member Parse(x: string) = X<System.Single>
 
-    [<Macro(typeof<M.NumericMacro>)>]
-    static member TryParse(x: string, r: outref<System.Single>) = X<bool>
+    [<Inline>]
+    static member TryParse(x: string, r: outref<System.Single>) = N.TryParseFloating(x, &r)
+
+    [<Inline>]
+    static member TryParse(x: string, provider: System.IFormatProvider, r: outref<System.Single>) = N.TryParseFloating(x, &r)
 
     [<Inline "$0 / $1">]
     static member DivideByInt(a: single, b: int) = X<single>
@@ -222,8 +284,11 @@ type internal ND =
     [<Macro(typeof<M.NumericMacro>)>]
     static member Parse(x: string) = X<System.Double>
 
-    [<Macro(typeof<M.NumericMacro>)>]
-    static member TryParse(x: string, r: outref<System.Double>) = X<bool>
+    [<Inline>]
+    static member TryParse(x: string, r: outref<System.Double>) = N.TryParseFloating(x, &r)
+
+    [<Inline>]
+    static member TryParse(x: string, provider: System.IFormatProvider, r: outref<System.Double>) = N.TryParseFloating(x, &r)
 
     [<Inline "$0 / $1">]
     static member DivideByInt(a: double, b: int) = X<double>

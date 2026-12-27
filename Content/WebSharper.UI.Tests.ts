@@ -1,10 +1,12 @@
 import Runtime from "./WebSharper.Core.JavaScript/Runtime.js"
 Runtime.ScriptBasePath="/Scripts/";
-import { Iter as Iter_2, GetOptional, CreateFuncWithArgs, DeleteEmptyFields, Create as Create_6, Lazy, Iterate, MarkResizable, SetOptional } from "./WebSharper.Core.JavaScript/Runtime.js"
+import { Each, IdentityHash, GetOptional, CreateFuncWithArgs, DeleteEmptyFields, Create as Create_6, Lazy, Iterate, IteratorOf, EnumerableOf, MarkResizable, SetOptional } from "./WebSharper.Core.JavaScript/Runtime.js"
 interface IControlBody {
   ReplaceInDom(a:Node):void
 }
-interface IEnumerable<T0>extends IEnumerable_1 { }
+interface IEnumerable<T0>extends IEnumerable_1 {
+  [Symbol.iterator]():Iterator<T0>
+}
 interface IEnumerator {
   MoveNext():boolean
 }
@@ -12,7 +14,7 @@ interface IEnumerator_1<T0>extends IEnumerator, IDisposable {
   get Current():T0
 }
 function isIDisposable_1(x):x is IDisposable {
-  return"Dispose"in x;
+  return x!==null&&"Dispose"in x;
 }
 interface IDisposable {
   Dispose():void
@@ -236,7 +238,7 @@ function selectedIndices_1(el:Element):FSharpList<number> {
   const options:NodeList=el.querySelectorAll("option");
   const l=FSharpList_1.Cons<number>(void 0, void 0);
   let last=(l as FSharpList<number>);
-  for(const i of Iter_2(range_1<number>(0, options.length-1|0)))if((((options[i])as any)).selected){
+  for(const i of Each(range_1<number>(0, options.length-1|0)))if((((options[i])as any)).selected){
     const c=((FSharpList_1.Cons<number>(i, void 0))as FSharpList<number>);
     last.$1=c;
     last=c;
@@ -321,7 +323,7 @@ class Object_1 {
     return this===obj;
   }
   GetHashCode():number {
-    return -1;
+    return IdentityHash(this);
   }
 }
 class attr extends Object_1 { }
@@ -340,17 +342,9 @@ function KeyValue_1<T0, T1>(kvp:{K:T0,V:T1}):[T0, T1] {
 }
 function RunTests_1(tests:IEnumerable<{name:string,run:((a?:void) => void)}>):IControlBody {
   return((new RunnerControlBody(() => {
-    const e:IEnumerator_1<{name:string,run:((a?:void) => void)}>=Get_2<{name:string,run:((a?:void) => void)}>(tests);
-    try {
-      while(e.MoveNext())
-        {
-          const t:{name:string,run:((a?:void) => void)}=e.Current;
-          globalThis.QUnit.module(t.name);
-          t.run();
-        }
-    }
-    finally {
-      if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
+    for(const t of Each(tests)){
+      globalThis.QUnit.module(t.name);
+      t.run();
     }
   }))as IControlBody);
 }
@@ -365,19 +359,18 @@ function Equals_1<T0>(a:T0, b:T0):boolean {
       else if((a as any)instanceof Array&&(b as any)instanceof Array)return arrayEquals_1(((a as any)as (any)[]), ((b as any)as (any)[]));
       else if((a as any)instanceof Date&&(b as any)instanceof Date)return dateEquals_1<T0, T0>(a, b);
       else if(typeof((a as any)).comparedTo=="function"&&typeof((b as any)).comparedTo=="function")return((a as any)).comparedTo((b as any))===0;
+      else if((a as any)instanceof Error&&(((a as any)).constructor!==((b as any)).constructor||((a as any)).constructor===Error||((a as any)).message!==((b as any)).message))return false;
       else {
-        let k;
         let eqR:boolean=true;
-        for(var k_2 in(a as any))if(((k_3:string) => {
-          eqR=!((a as any)).hasOwnProperty(k_3)||((b as any)).hasOwnProperty(k_3)&&Equals_1<any>(((a as any))[k_3], ((b as any))[k_3]);
+        for(const k in(a as any))if(((k_1:string) => {
+          eqR=!((a as any)).hasOwnProperty(k_1)||((b as any)).hasOwnProperty(k_1)&&Equals_1<any>(((a as any))[k_1], ((b as any))[k_1]);
           return!eqR;
-        })(k_2))break;
+        })(k))break;
         if(eqR){
-          let k_1;
-          for(var k_3 in(b as any))if(((k_4:string) => {
-            eqR=!((b as any)).hasOwnProperty(k_4)||((a as any)).hasOwnProperty(k_4);
+          for(const k_1 in(b as any))if(((k_2:string) => {
+            eqR=!((b as any)).hasOwnProperty(k_2)||((a as any)).hasOwnProperty(k_2);
             return!eqR;
-          })(k_3))break;
+          })(k_1))break;
         }
         return eqR;
       }
@@ -424,12 +417,10 @@ function Compare_1<T0>(a:T0, b:T0):number {
         else if((a as any)instanceof Date&&(b as any)instanceof Date)return compareDates_1((a as any), (b as any));
         else if(typeof((a as any)).comparedTo=="function"&&typeof((b as any)).comparedTo=="function")return((a as any)).comparedTo((b as any));
         else {
-          let k;
           let cmp:number=0;
-          for(var k_2 in(a as any))if(((k_3:string) =>!((a as any)).hasOwnProperty(k_3)?false:!((b as any)).hasOwnProperty(k_3)?(cmp=1,true):(cmp=Compare_1<any>(((a as any))[k_3], ((b as any))[k_3]),cmp!==0))(k_2))break;
+          for(const k in(a as any))if(((k_1:string) =>!((a as any)).hasOwnProperty(k_1)?false:!((b as any)).hasOwnProperty(k_1)?(cmp=1,true):(cmp=Compare_1<any>(((a as any))[k_1], ((b as any))[k_1]),cmp!==0))(k))break;
           if(cmp===0){
-            let k_1;
-            for(var k_3 in(b as any))if(((k_4:string) =>!((b as any)).hasOwnProperty(k_4)?false:!((a as any)).hasOwnProperty(k_4)&&(cmp=-1,true))(k_3))break;
+            for(const k_1 in(b as any))if(((k_2:string) =>!((b as any)).hasOwnProperty(k_2)?false:!((a as any)).hasOwnProperty(k_2)&&(cmp=-1,true))(k_1))break;
           }
           return cmp;
         }
@@ -458,12 +449,11 @@ function hashArray_1(o:(any)[]):number {
 function hashObject_1(o):number {
   if("GetHashCode"in o)return o.GetHashCode();
   else {
-    let k;
     let h:number=0;
-    for(var k_1 in o)if(((key:string) => {
+    for(const k in o)if(((key:string) => {
       h=hashMix_1(hashMix_1(h, hashString_1(key)), Hash_1<any>(o[key]));
       return false;
-    })(k_1))break;
+    })(k))break;
     return h;
   }
 }
@@ -611,7 +601,7 @@ function PrepareTemplateStrict_1(baseName:string, name:FSharpOption<string>, fak
           if(_1!==null){
             const next:Node=_1.nextSibling;
             if(Equals_1<number>(_1.nodeType, Node.TEXT_NODE))convertTextNode_1(_1);
-            else Equals_1<number>(_1.nodeType, Node.ELEMENT_NODE)?convertElement(((_1 as any)as Element)):void 0;
+            else if(Equals_1<number>(_1.nodeType, Node.ELEMENT_NODE))convertElement(((_1 as any)as Element));
             _1=next;
           }
           else return;
@@ -684,8 +674,7 @@ function PrepareTemplateStrict_1(baseName:string, name:FSharpOption<string>, fak
     };
     foreachNotPreserved_1(instance, "[ws-attr-holes]", (e:Element) => {
       const holeAttrs:string[]=SplitChars_1((((e.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
-      for(let i=0, _1=holeAttrs.length-1|0;i<=_1;i++){
-        const attrName:string=get_1<string>(holeAttrs, i);
+      for(const attrName of holeAttrs){
         const this_1=new RegExp("\\${"+name_2+"}", "ig");
         const str=e.getAttribute(attrName);
         const newSubStr=fillWith.textContent;
@@ -797,17 +786,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
   const attrs:([Element, Dyn])[]=[];
   const afterRender:(((a:Element) => void))[]=[];
   const fw=new Dictionary<string, TemplateHole>("New");
-  const e:IEnumerator_1<TemplateHole>=Get_2<TemplateHole>(fillWith);
-  try {
-    while(e.MoveNext())
-      {
-        const x:TemplateHole=e.Current;
-        fw.set_Item(x.Name, x);
-      }
-  }
-  finally {
-    if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
-  }
+  for(const x of Each(fillWith))fw.set_Item(x.Name, x);
   let els:((Node | DocNode))[]=(((ChildrenArray_1(el))as any)as ((Node | DocNode))[]);
   const addAttr=(el_1:Element, attr_1:Attr_T) => {
     const attr_2:Dyn=Insert_1(el_1, attr_1);
@@ -852,18 +831,17 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
       updates.push(((doc as Doc)).updates);
     }
   });
-  foreachNotPreserved_1(el, "[ws-replace]", (e_1:Element) => {
-    const m:FSharpOption<Doc>=tryGetAsDoc(e_1.getAttribute("ws-replace"));
+  foreachNotPreserved_1(el, "[ws-replace]", (e:Element) => {
+    const m:FSharpOption<Doc>=tryGetAsDoc(e.getAttribute("ws-replace"));
     if(m!=null&&m.$==1){
       const doc=((m as any)).$0;
-      const p=e_1.parentNode;
+      const p=e.parentNode;
       const after=globalThis.document.createTextNode("");
-      (((p as any)as Element)).replaceChild((after as Node), (e_1 as Node));
+      (((p as any)as Element)).replaceChild((after as Node), (e as Node));
       const before:Node=InsertBeforeDelim_1((after as Node), ((doc as Doc)).docNode);
       els=(((ChildrenArray_1(el))as any)as ((Node | DocNode))[]);
-      const o:FSharpOption<number>=tryFindIndex_2<(Node | DocNode)>((y:(Node | DocNode)) => e_1===y, els);
-      if(o==null){ }
-      else set_1<(Node | DocNode)>(els, ((((o as any)).$0)as number), ((doc as Doc)).docNode);
+      const o:FSharpOption<number>=tryFindIndex_2<(Node | DocNode)>((y:(Node | DocNode)) => e===y, els);
+      if(!(o==null))set_1<(Node | DocNode)>(els, ((((o as any)).$0)as number), ((doc as Doc)).docNode);
       holes.push(DocElemNode.New(Empty_3(((p as any)as Element)), ((doc as Doc)).docNode, ((Some_1<[Node, Node]>(([before, (after as Node)]as [Node, Node])))as FSharpOption<[Node, Node]>), ((p as any)as Element), Int_1(), null));
       updates.push(((doc as Doc)).updates);
     }
@@ -885,21 +863,21 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
       }
     }
   });
-  foreachNotPreserved_1(el, "[ws-attr]", (e_1:Element) => {
-    const name:string=e_1.getAttribute("ws-attr");
-    e_1.removeAttribute("ws-attr");
+  foreachNotPreserved_1(el, "[ws-attr]", (e:Element) => {
+    const name:string=e.getAttribute("ws-attr");
+    e.removeAttribute("ws-attr");
     let o:TemplateHole=null;
     const m:[boolean, TemplateHole]=([fw.TryGetValue(name, {get:() => o, set:(v:TemplateHole) => {
       o=v;
     }}), o]as [boolean, TemplateHole]);
     if(m[0]){
       const th:TemplateHole=m[1];
-      if(th instanceof Attribute)addAttr(e_1, (((th as any)as Attribute)).Value);
+      if(th instanceof Attribute)addAttr(e, (((th as any)as Attribute)).Value);
       else console.warn("Attribute hole filled with non-attribute data", (name as any));
     }
   });
-  foreachNotPreserved_1(el, "[ws-on]", (e_1:Element) => {
-    addAttr(e_1, Attr_1.Concat(((choose_1<string, Attr_T>((x_1:string) => {
+  foreachNotPreserved_1(el, "[ws-on]", (e:Element) => {
+    addAttr(e, Attr_1.Concat(((choose_1<string, Attr_T>((x_1:string) => {
       const a:string[]=SplitChars_1(x_1, [":"], 1);
       let o:TemplateHole=null;
       const m:[boolean, TemplateHole]=([fw.TryGetValue(get_1<string>(a, 1), {get:() => o, set:(v:TemplateHole) => {
@@ -910,11 +888,11 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
         return th instanceof Event_1?((Some_1<Attr_T>(Handler_1<Event>(get_1<string>(a, 0), (((th as any)as Event_1)).Value)))as FSharpOption<Attr_T>):th instanceof EventQ?((Some_1<Attr_T>(Attr_1.HandlerImpl<Event>(get_1<string>(a, 0), (((((th as any)as EventQ)).Value)as any))))as FSharpOption<Attr_T>):(console.warn("Event hole on"+get_1<string>(a, 0)+" filled with non-event data", ((get_1<string>(a, 1))as any)),null);
       }
       else return null;
-    }, SplitChars_1((((e_1.getAttribute("ws-on"))as any)as string), [" "], 1)))as IEnumerable<Attr_T>)));
-    e_1.removeAttribute("ws-on");
+    }, SplitChars_1((((e.getAttribute("ws-on"))as any)as string), [" "], 1)))as IEnumerable<Attr_T>)));
+    e.removeAttribute("ws-on");
   });
-  foreachNotPreserved_1(el, "[ws-onafterrender]", (e_1:Element) => {
-    const name:string=e_1.getAttribute("ws-onafterrender");
+  foreachNotPreserved_1(el, "[ws-onafterrender]", (e:Element) => {
+    const name:string=e.getAttribute("ws-onafterrender");
     let o:TemplateHole=null;
     const m:[boolean, TemplateHole]=([fw.TryGetValue(name, {get:() => o, set:(v:TemplateHole) => {
       o=v;
@@ -922,45 +900,45 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
     if(m[0]){
       const th:TemplateHole=m[1];
       if(th instanceof AfterRender_1){
-        e_1.removeAttribute("ws-onafterrender");
-        addAttr(e_1, OnAfterRender_1((((th as any)as AfterRender_1)).Value));
+        e.removeAttribute("ws-onafterrender");
+        addAttr(e, OnAfterRender_1((((th as any)as AfterRender_1)).Value));
       }
       else if(th instanceof AfterRenderQ){
-        e_1.removeAttribute("ws-onafterrender");
-        addAttr(e_1, OnAfterRender_1(((((((th as any)as AfterRenderQ)).Value)as any)as ((a:Element) => void))));
+        e.removeAttribute("ws-onafterrender");
+        addAttr(e, OnAfterRender_1(((((((th as any)as AfterRenderQ)).Value)as any)as ((a:Element) => void))));
       }
       else console.warn("onafterrender hole filled with non-onafterrender data", (name as any));
     }
   });
-  foreachNotPreserved_1(el, "[ws-var]", (e_1:Element) => {
-    const name:string=e_1.getAttribute("ws-var");
-    e_1.removeAttribute("ws-var");
+  foreachNotPreserved_1(el, "[ws-var]", (e:Element) => {
+    const name:string=e.getAttribute("ws-var");
+    e.removeAttribute("ws-var");
     let o:TemplateHole=null;
     const m:[boolean, TemplateHole]=([fw.TryGetValue(name, {get:() => o, set:(v:TemplateHole) => {
       o=v;
     }}), o]as [boolean, TemplateHole]);
-    if(m[0])m[1].AddAttribute((_4:Element) =>(_5:Attr_T) => addAttr(_4, _5), e_1);
+    if(m[0])m[1].AddAttribute((_4:Element) =>(_5:Attr_T) => addAttr(_4, _5), e);
   });
   const wsdomHandling=() => {
-    foreachNotPreservedwsDOM_1("[ws-dom]", (e_1:Element) => {
+    foreachNotPreservedwsDOM_1("[ws-dom]", (e:Element) => {
       let toWatch:Element, r:MutationObserverInit;
       let o:TemplateHole=null;
-      const m:[boolean, TemplateHole]=([fw.TryGetValue(e_1.getAttribute("ws-dom").toLowerCase(), {get:() => o, set:(v:TemplateHole) => {
+      const m:[boolean, TemplateHole]=([fw.TryGetValue(e.getAttribute("ws-dom").toLowerCase(), {get:() => o, set:(v:TemplateHole) => {
         o=v;
       }}), o]as [boolean, TemplateHole]);
       if(m[0]){
         const th:TemplateHole=m[1];
         if(th instanceof VarDomElement){
           const var_1:Var<FSharpOption<Element>>=(((th as any)as VarDomElement)).Value;
-          e_1.removeAttribute("ws-dom");
-          toWatch=e_1;
+          e.removeAttribute("ws-dom");
+          toWatch=e;
           const mo=new MutationObserver((_4, mo_1:MutationObserver) => {
             iter_3<MutationRecord>((mr:MutationRecord) => {
               mr.removedNodes.forEach(CreateFuncWithArgs((_5) => _5[0]===toWatch&&mr.addedNodes.length!==1?(var_1.SetFinal(null),mo_1.disconnect()):void 0), null);
             }, _4);
           });
-          if(e_1.parentElement!==null)mo.observe(((e_1.parentElement)as Node), (r={},r.childList=true,r));
-          var_1.Set(((Some_1<Element>(e_1))as FSharpOption<Element>));
+          if(e.parentElement!==null)mo.observe(((e.parentElement)as Node), (r={},r.childList=true,r));
+          var_1.Set(((Some_1<Element>(e))as FSharpOption<Element>));
           Sink_1<FSharpOption<Element>>((nel:FSharpOption<Element>) => {
             if(nel!=null&&nel.$==1){
               const nel_1=((nel as any)).$0;
@@ -978,14 +956,13 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
       }
     });
   };
-  foreachNotPreserved_1(el, "[ws-attr-holes]", (e_1:Element) => {
+  foreachNotPreserved_1(el, "[ws-attr-holes]", (e:Element) => {
     const re=new RegExp(TextHoleRE_1(), "g");
-    const holeAttrs:string[]=SplitChars_1((((e_1.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
-    e_1.removeAttribute("ws-attr-holes");
-    for(let i=0, _5=holeAttrs.length-1|0;i<=_5;i++){
+    const holeAttrs:string[]=SplitChars_1((((e.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
+    e.removeAttribute("ws-attr-holes");
+    for(const attrName of holeAttrs){
       let _4;
-      const attrName:string=get_1<string>(holeAttrs, i);
-      const s:string=e_1.getAttribute(attrName);
+      const s:string=e.getAttribute(attrName);
       let m:string[]=null;
       let lastIndex:number=0;
       const res:([string, string])[]=[];
@@ -997,7 +974,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
         }
       const finalText:string=string_1(s, ((Some_1<number>(lastIndex))as FSharpOption<number>), null);
       re.lastIndex=0;
-      const value:[string, FSharpList<(() => Snap<string>)>]=foldBack_1<[string, string], [string, FSharpList<(() => Snap<string>)>]>((_6, _7) =>(((t:[string, string]) => {
+      const value:[string, FSharpList<(() => Snap<string>)>]=foldBack_1<[string, string], [string, FSharpList<(() => Snap<string>)>]>((_5, _6) =>(((t:[string, string]) => {
         const textBefore_1:string=t[0];
         const holeName:string=t[1];
         return(t_1:[string, FSharpList<(() => Snap<string>)>]) => {
@@ -1010,13 +987,13 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
           const holeContent:FSharpChoice<string, (() => Snap<string>)>=m_1[0]?m_1[1].AsChoiceView:((Choice1Of2_1<string, (() => Snap<string>)>(""))as FSharpChoice<string, (() => Snap<string>)>);
           return holeContent.$==1?([textBefore_1, ((FSharpList_1.Cons<(() => Snap<string>)>(textAfter==""?((((holeContent as any)).$0)as (() => Snap<string>)):Map_5<string, string>((s_5:string) => s_5+textAfter, ((((holeContent as any)).$0)as (() => Snap<string>))), views))as FSharpList<(() => Snap<string>)>)]as [string, FSharpList<(() => Snap<string>)>]):([textBefore_1+((((holeContent as any)).$0)as string)+textAfter, views]as [string, FSharpList<(() => Snap<string>)>]);
         };
-      })(_6))(_7), res, ([finalText, FSharpList_1.Empty]as [string, FSharpList<(() => Snap<string>)>]));
+      })(_5))(_6), res, ([finalText, FSharpList_1.Empty]as [string, FSharpList<(() => Snap<string>)>]));
       if(value[1].$==1){
         if(((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)).$==1){
           if(((((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$1)as FSharpList<(() => Snap<string>)>)).$==1){
             if(((((((((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$1)as FSharpList<(() => Snap<string>)>)).$==0){
               const s_1:string=value[0];
-              _4=Dynamic_3(attrName, Map3_2<string, string, string, string>((_6, _7, _8) => s_1+_6+_7+_8, (((((value[1])as any)).$0)as (() => Snap<string>)), (((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>)), (((((((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>))));
+              _4=Dynamic_3(attrName, Map3_2<string, string, string, string>((_5, _6, _7) => s_1+_5+_6+_7, (((((value[1])as any)).$0)as (() => Snap<string>)), (((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>)), (((((((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>))));
             }
             else {
               const s_2:string=value[0];
@@ -1025,7 +1002,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
           }
           else {
             const s_3:string=value[0];
-            _4=Dynamic_3(attrName, Map2_2<string, string, string>((_6, _7) => s_3+_6+_7, (((((value[1])as any)).$0)as (() => Snap<string>)), (((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>))));
+            _4=Dynamic_3(attrName, Map2_2<string, string, string>((_5, _6) => s_3+_5+_6, (((((value[1])as any)).$0)as (() => Snap<string>)), (((((((((value[1])as any)).$1)as FSharpList<(() => Snap<string>)>)as any)).$0)as (() => Snap<string>))));
           }
         }
         else if(value[0]=="")_4=Dynamic_3(attrName, (((((value[1])as any)).$0)as (() => Snap<string>)));
@@ -1035,7 +1012,7 @@ function InlineTemplate_1(el:Element, fillWith:IEnumerable<TemplateHole>):[{Els:
         }
       }
       else _4=Attr_1.Create(attrName, value[0]);
-      addAttr(e_1, _4);
+      addAttr(e, _4);
     }
   });
   const R:FSharpOption<((a:Element) => void)>=afterRender.length==0?((Some_1<((a:Element) => void)>((el_1?) => {
@@ -1223,7 +1200,7 @@ class Doc extends Object_1 {
       const selectedOptions=((((el as any)as HTMLSelectElement)as any)).selectedOptions;
       const l=FSharpList_1.Cons<T0>(void 0, void 0);
       let last=(l as FSharpList<T0>);
-      for(const i of Iter_2(range_1<number>(0, (((selectedOptions as any)as HTMLCollection)).length-1|0))){
+      for(const i of Each(range_1<number>(0, (((selectedOptions as any)as HTMLCollection)).length-1|0))){
         const option:HTMLOptionElement=((((((selectedOptions as any)as HTMLCollection)).item(i))as any)as HTMLOptionElement);
         const c=((FSharpList_1.Cons<T0>(((options as [FSharpList<T0>]))[0].get_Item(option.index), void 0))as FSharpList<T0>);
         last.$1=c;
@@ -1268,17 +1245,7 @@ class Doc extends Object_1 {
 }
 function NewFromSeq_1<T0>(fields:IEnumerable<[string, any]>):T0 {
   const r:any={};
-  const e:IEnumerator_1<[string, any]>=Get_2<[string, any]>(fields);
-  try {
-    while(e.MoveNext())
-      {
-        const f:[string, any]=e.Current;
-        r[f[0]]=f[1];
-      }
-  }
-  finally {
-    if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
-  }
+  for(const f of Each(fields))r[f[0]]=f[1];
   return((r as any)as T0);
 }
 interface A1 {
@@ -1718,14 +1685,14 @@ let _c_1=Lazy((_i) => {
         }).EqualMsgAsync<FSharpList<number>>((t:[[number], [number], Var<number>, Var<number>, (() => Snap<number>), IEnumerable<(() => Snap<number>)>, any]) => t[6], (t?) => ofArray_1([94]), "setting an outside item").EqualMsg<[number, number]>((t:[[number], [number], Var<number>, Var<number>, (() => Snap<number>), IEnumerable<(() => Snap<number>)>, any]) =>([t[0][0], t[1][0]]as [number, number]), (t?) =>([3, 1]as [number, number]), "function call count"));
         const _27:TestBuilder=Test_1("Get");
         const rv_5:Var<number>=_c_3.Create_1<number>(53);
-        _27.Run<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void)]>(([rv_5, (((FromContinuations_1<number>((ok:((a:number) => void), a_1?, a_2?) => Get_3<number>(ok, rv_5.View)))as any)as ((a:AsyncBody<number>) => void))]as [Var<number>, any])).EqualMsgAsync<number>((t:[Var<number>, any]) => t[1], (t?) => 53, "initial").For<[Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any]) => {
+        _27.Run<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void)]>(([rv_5, (((FromContinuations_1<number>((ok:((a:number) => void), a_1?, a_2?) => Get_2<number>(ok, rv_5.View)))as any)as ((a:AsyncBody<number>) => void))]as [Var<number>, any])).EqualMsgAsync<number>((t:[Var<number>, any]) => t[1], (t?) => 53, "initial").For<[Var<number>, ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any]) => {
           const rv_7:Var<number>=a_1[0];
           rv_7.Set(84);
           return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1]]as [Var<number>, any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any]) => t[1], (t?) => 84, "after set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any]) => {
           const rv_7:Var<number>=a_1[0];
           const v_2:(() => Snap<number>)=MapAsync_3<number, number>((x:number) =>(((Delay_1<number>(() =>(((Bind_2<void, number>((((Sleep_1(100))as any)as ((a:AsyncBody<void>) => void)), () =>(((Return_1<number>(x))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void))))as any)as ((a:AsyncBody<number>) => void)), rv_7.View);
-          return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1], v_2, (((FromContinuations_1<number>((ok:((a:number) => void), a_2?, a_3?) => Get_3<number>(ok, v_2)))as any)as ((a:AsyncBody<number>) => void))]as [Var<number>, any, (() => Snap<number>), any]));
+          return Runner_1.Yield<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>(([rv_7, a_1[1], v_2, (((FromContinuations_1<number>((ok:((a:number) => void), a_2?, a_3?) => Get_2<number>(ok, v_2)))as any)as ((a:AsyncBody<number>) => void))]as [Var<number>, any, (() => Snap<number>), any]));
         }).EqualMsgAsync<number>((t:[Var<number>, any, (() => Snap<number>), any]) => t[3], (t?) => 84, "async before set").For<[Var<number>, ((a:AsyncBody<number>) => void), (() => Snap<number>), ((a:AsyncBody<number>) => void)]>((a_1:[Var<number>, any, (() => Snap<number>), any]) => {
           const rv_7:Var<number>=a_1[0];
           rv_7.Set(12);
@@ -2021,7 +1988,7 @@ let _c_1=Lazy((_i) => {
         const rv_5:Var<FSharpList<number>>=_c_3.Create_1<FSharpList<number>>(ofArray_1([2]));
         const l=FSharpList_1.Cons<Elt_1>(void 0, void 0);
         let last=(l as FSharpList<Elt_1>);
-        for(const i of Iter_2(range_1<number>(1, 3))){
+        for(const i of Each(range_1<number>(1, 3))){
           const c=((FSharpList_1.Cons<Elt_1>((((Doc.CheckBoxGroup<number>([], i, rv_5))as any)as Elt_1), void 0))as FSharpList<Elt_1>);
           last.$1=c;
           last=c;
@@ -2048,7 +2015,7 @@ let _c_1=Lazy((_i) => {
         const rv_6:Var<number>=_c_3.Create_1<number>(1);
         const l_1=FSharpList_1.Cons<Elt_1>(void 0, void 0);
         let last_1=(l_1 as FSharpList<Elt_1>);
-        for(const i_1 of Iter_2(range_1<number>(1, 3))){
+        for(const i_1 of Each(range_1<number>(1, 3))){
           const c_1=((FSharpList_1.Cons<Elt_1>((((Doc.Radio<number>([], i_1, rv_6))as any)as Elt_1), void 0))as FSharpList<Elt_1>);
           last_1.$1=c_1;
           last_1=c_1;
@@ -2560,7 +2527,7 @@ function Join_2<T0>(a:(() => Snap<(() => Snap<T0>)>)):(() => Snap<T0>) {
   return CreateLazy_1<T0>(() => Join_3<T0>(a()));
 }
 function GetAsync_1<T0>(v:(() => Snap<T0>)){
-  return(((FromContinuations_1<T0>((ok:((a:T0) => void), a?, a_1?) => Get_3<T0>(ok, v)))as any)as ((a:AsyncBody<T0>) => void));
+  return(((FromContinuations_1<T0>((ok:((a:T0) => void), a?, a_1?) => Get_2<T0>(ok, v)))as any)as ((a:AsyncBody<T0>) => void));
 }
 function Const_3<T0>(x:T0):(() => Snap<T0>) {
   const o={s:((Forever_1<T0>(x))as SnapState<T0>)};
@@ -2603,7 +2570,7 @@ function SnapshotOn_2<T0, T1>(def:T0, a:(() => Snap<T1>), a_1:(() => Snap<T0>)):
     return((sInit as Snap<T0>)).s==null?SnapshotOn_3<T1, T0>(s1, a_1()):(WhenObsolete_1<T1>(s1, ((sInit as Snap<T0>)as ISnap)),(sInit as Snap<T0>));
   });
 }
-function Get_3<T0>(f:((a:T0) => void), a:(() => Snap<T0>)):void {
+function Get_2<T0>(f:((a:T0) => void), a:(() => Snap<T0>)):void {
   let ok:boolean=false;
   function obs(){
     WhenRun_1<T0>(a(), (v:T0) => {
@@ -2718,7 +2685,7 @@ function ofSeq_2<T0>(s:IEnumerable<T0>):FSharpList<T0> {
   if(s instanceof FSharpList_1)return((s as any)as FSharpList<T0>);
   else if(s instanceof Array)return ofArray_1<T0>(((s as any)as (T0)[]));
   else {
-    const e:IEnumerator_1<T0>=Get_2<T0>(s);
+    const e:IEnumerator_1<T0>=Get_3<T0>(s);
     try {
       let r:FSharpList<T0>;
       let go:boolean=e.MoveNext();
@@ -2945,10 +2912,10 @@ class ListModel<T0, T1>extends Object_1 {
     }
   }
   GetEnumerator():IEnumerator_1<T1> {
-    return Get_2<T1>((((this.u0076ar.Get())as any)as IEnumerable<T1>));
+    return Get_3<T1>((((this.u0076ar.Get())as any)as IEnumerable<T1>));
   }
-  GetEnumerator0():IEnumerator {
-    return Get0_1((((this.u0076ar.Get())as any)as IEnumerable_1));
+  [Symbol.iterator]():Iterator<T1> {
+    return IteratorOf(this.GetEnumerator());
   }
   static New_3<T0, T1>(key:((a:T1) => T0), storage:Storage<T1>):ListModel<T0, T1> {
     return new ListModel<T0, T1>("New_3", key, storage);
@@ -2975,8 +2942,8 @@ class ListModel<T0, T1>extends Object_1 {
   }
 }
 function filter_3<T0>(f:((a:T0) => boolean), s:IEnumerable<T0>):IEnumerable<T0> {
-  return{GetEnumerator:((() => {
-    const o:IEnumerator_1<T0>=Get_2<T0>(s);
+  return EnumerableOf(() => {
+    const o:IEnumerator_1<T0>=Get_3<T0>(s);
     return(((new T_1<void, T0>(void 0, ((null as any)as T0), (e:T_1<void, T0>) => {
       let c:T0;
       let loop:boolean=o.MoveNext();
@@ -2990,14 +2957,14 @@ function filter_3<T0>(f:((a:T0) => boolean), s:IEnumerable<T0>):IEnumerable<T0> 
     }, (a?) => {
       o.Dispose();
     }))as any)as IEnumerator_1<T0>);
-  })as any)};
+  });
 }
 function length_1<T0>(s:IEnumerable<T0>):number {
   let i:number;
   if(s instanceof Array||Equals_1<any>(typeof(s as any), "string"))return(((s as any)as string)).length;
   else {
     i=0;
-    const e:IEnumerator_1<T0>=Get_2<T0>(s);
+    const e:IEnumerator_1<T0>=Get_3<T0>(s);
     try {
       while(e.MoveNext())
         i=i+1|0;
@@ -3009,21 +2976,21 @@ function length_1<T0>(s:IEnumerable<T0>):number {
   }
 }
 function unfold_1<T0, T1>(f:((a:T0) => FSharpOption<[T1, T0]>), s:T0):IEnumerable<T1> {
-  return{GetEnumerator:((() =>(((new T_1<T0, T1>(s, ((null as any)as T1), (e:T_1<T0, T1>) => {
+  return EnumerableOf(() =>(((new T_1<T0, T1>(s, ((null as any)as T1), (e:T_1<T0, T1>) => {
     const m:FSharpOption<[T1, T0]>=f(e.s);
     return m==null?false:(((e as any)).c=(((((((m as any)).$0)as [T1, T0]))[0])as any),((e as any)).s=(((((((m as any)).$0)as [T1, T0]))[1])as any),true);
-  }, (((void 0)as any)as ((a:T_1<T0, T1>) => void))))as any)as IEnumerator_1<T1>))as any)};
+  }, (((void 0)as any)as ((a:T_1<T0, T1>) => void))))as any)as IEnumerator_1<T1>));
 }
 function map_4<T0, T1>(f:((a:T0) => T1), s:IEnumerable<T0>):IEnumerable<T1> {
-  return{GetEnumerator:((() => {
-    const en:IEnumerator_1<T0>=Get_2<T0>(s);
+  return EnumerableOf(() => {
+    const en:IEnumerator_1<T0>=Get_3<T0>(s);
     return(((new T_1<void, T1>(void 0, ((null as any)as T1), (e:T_1<void, T1>) => en.MoveNext()&&(((e as any)).c=((f(en.Current))as any),true), (a?) => {
       en.Dispose();
     }))as any)as IEnumerator_1<T1>);
-  })as any)};
+  });
 }
 function head_2<T0>(s:IEnumerable<T0>):T0 {
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     return e.MoveNext()?e.Current:insufficientArg_1<T0>();
   }
@@ -3034,7 +3001,7 @@ function head_2<T0>(s:IEnumerable<T0>):T0 {
 function nth_1<T0>(index:number, s:IEnumerable<T0>):T0 {
   if(index<0)throw((new ArgumentException("The input must be non-negative.", null, null))as Error);
   let pos:number=-1;
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     while(pos<index)
       {
@@ -3051,8 +3018,8 @@ function init_4<T0>(n:number, f:((a:number) => T0)):IEnumerable<T0> {
   return take_1<T0>(n, initInfinite_1<T0>(f));
 }
 function append_2<T0>(s1:IEnumerable<T0>, s2:IEnumerable<T0>):IEnumerable<T0> {
-  return{GetEnumerator:((() => {
-    const e1:IEnumerator_1<T0>=Get_2<T0>(s1);
+  return EnumerableOf(() => {
+    const e1:IEnumerator_1<T0>=Get_3<T0>(s1);
     let first:boolean=true;
     return(((new T_1<IEnumerator_1<T0>, T0>(e1, ((null as any)as T0), (x:T_1<IEnumerator_1<T0>, T0>) => {
       if(x.s.MoveNext()){
@@ -3063,18 +3030,18 @@ function append_2<T0>(s1:IEnumerable<T0>, s2:IEnumerable<T0>):IEnumerable<T0> {
         const x_1=x.s;
         if(!Equals_1<IDisposable>((x_1 as IDisposable), null))((x_1 as IDisposable)).Dispose();
         ((x as any)).s=(null as any);
-        return first&&(first=false,((x as any)).s=((Get_2<T0>(s2))as any),x.s.MoveNext()?(((x as any)).c=((x.s.Current)as any),true):(x.s.Dispose(),((x as any)).s=(null as any),false));
+        return first&&(first=false,((x as any)).s=((Get_3<T0>(s2))as any),x.s.MoveNext()?(((x as any)).c=((x.s.Current)as any),true):(x.s.Dispose(),((x as any)).s=(null as any),false));
       }
     }, (x:T_1<IEnumerator_1<T0>, T0>) => {
       const x_1=x.s;
       if(!Equals_1<IDisposable>((x_1 as IDisposable), null))((x_1 as IDisposable)).Dispose();
     }))as any)as IEnumerator_1<T0>);
-  })as any)};
+  });
 }
 function take_1<T0>(n:number, s:IEnumerable<T0>):IEnumerable<T0> {
   n<0?nonNegative_1<void>():void 0;
-  return{GetEnumerator:((() => {
-    let e=Get_2<T0>(s);
+  return EnumerableOf(() => {
+    let e=Get_3<T0>(s);
     return(((new T_1<number, T0>(0, ((null as any)as T0), (o:T_1<number, T0>) => {
       ((o as any)).s=((o.s+1|0)as any);
       if(o.s>n)return false;
@@ -3086,18 +3053,18 @@ function take_1<T0>(n:number, s:IEnumerable<T0>):IEnumerable<T0> {
       const x=e;
       if(!Equals_1<IDisposable>((x as IDisposable), null))((x as IDisposable)).Dispose();
     }))as any)as IEnumerator_1<T0>);
-  })as any)};
+  });
 }
 function initInfinite_1<T0>(f:((a:number) => T0)):IEnumerable<T0> {
-  return{GetEnumerator:((() =>(((new T_1<number, T0>(0, ((null as any)as T0), (e:T_1<number, T0>) => {
+  return EnumerableOf(() =>(((new T_1<number, T0>(0, ((null as any)as T0), (e:T_1<number, T0>) => {
     ((e as any)).c=((f(e.s))as any);
     ((e as any)).s=((e.s+1|0)as any);
     return true;
-  }, (((void 0)as any)as ((a:T_1<number, T0>) => void))))as any)as IEnumerator_1<T0>))as any)};
+  }, (((void 0)as any)as ((a:T_1<number, T0>) => void))))as any)as IEnumerator_1<T0>));
 }
 function distinctBy_1<T0, T1>(f:((a:T0) => T1), s:IEnumerable<T0>):IEnumerable<T0> {
-  return{GetEnumerator:((() => {
-    const o:IEnumerator_1<T0>=Get_2<T0>(s);
+  return EnumerableOf(() => {
+    const o:IEnumerator_1<T0>=Get_3<T0>(s);
     const seen=new HashSet<T1>("New");
     return(((new T_1<void, T0>(void 0, ((null as any)as T0), (e:T_1<void, T0>) => {
       let cur:T0, has:boolean;
@@ -3115,11 +3082,11 @@ function distinctBy_1<T0, T1>(f:((a:T0) => T1), s:IEnumerable<T0>):IEnumerable<T
     }, (a?) => {
       o.Dispose();
     }))as any)as IEnumerator_1<T0>);
-  })as any)};
+  });
 }
 function fold_1<T0, T1>(f:((a:T1, b:T0) => T1), x:T1, s:IEnumerable<T0>):T1 {
   let r:T1=x;
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     while(e.MoveNext())
       r=f(r, e.Current);
@@ -3135,7 +3102,7 @@ function findIndex_1<T0>(p:((a:T0) => boolean), s:IEnumerable<T0>):number {
   else return((((m as any)).$0)as number);
 }
 function tryFindIndex_3<T0>(ok:((a:T0) => boolean), s:IEnumerable<T0>):FSharpOption<number> {
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     let loop:boolean=true;
     let i:number=0;
@@ -3149,7 +3116,7 @@ function tryFindIndex_3<T0>(ok:((a:T0) => boolean), s:IEnumerable<T0>):FSharpOpt
   }
 }
 function iter_5<T0>(p:((a:T0) => void), s:IEnumerable<T0>):void {
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     while(e.MoveNext())
       p(e.Current);
@@ -3159,7 +3126,7 @@ function iter_5<T0>(p:((a:T0) => void), s:IEnumerable<T0>):void {
   }
 }
 function max_1<T0>(s:IEnumerable<T0>):T0 {
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     if(!e.MoveNext())seqEmpty_1<void>();
     let m:T0=e.Current;
@@ -3181,7 +3148,7 @@ function seqEmpty_1<T0>():T0 {
   throw((new ArgumentException("The input sequence was empty.", null, null))as Error);
 }
 function exists_5<T0>(p:((a:T0) => boolean), s:IEnumerable<T0>):boolean {
-  const e:IEnumerator_1<T0>=Get_2<T0>(s);
+  const e:IEnumerator_1<T0>=Get_3<T0>(s);
   try {
     let r:boolean=false;
     while(!r&&e.MoveNext())
@@ -3419,49 +3386,21 @@ interface TestCategory {
   name:string;
   run:((a?:void) => void);
 }
-function get2D_1<T0>(arr:((T0)[])[], n1:number, n2:number):T0 {
-  checkBounds2D_1<T0>(arr, n1, n2);
-  return arr[n1][n2];
-}
-function get_1<T0>(arr:(T0)[], n:number):T0 {
-  checkBounds_1<T0>(arr, n);
-  return arr[n];
-}
-function create2D_1<T0>(n:number, m:number, x:T0):((T0)[])[] {
-  const arr=init_7<(T0)[]>(n, (a?) => create_1<T0>(m, x));
-  ((((arr as any)as ((T0)[])[])as any)).dims=(2 as any);
-  return((arr as any)as ((T0)[])[]);
-}
-function set2D_1<T0>(arr:((T0)[])[], n1:number, n2:number, x:T0):void {
-  checkBounds2D_1<T0>(arr, n1, n2);
-  arr[n1][n2]=x;
-}
-function checkBounds2D_1<T0>(arr:((T0)[])[], n1:number, n2:number):void {
-  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw((new IndexOutOfRangeException(null))as Error);
-}
-function checkBounds_1<T0>(arr:(T0)[], n:number):void {
-  if(n<0||n>=arr.length)throw((new IndexOutOfRangeException(null))as Error);
-}
-function set_1<T0>(arr:(T0)[], n:number, x:T0):void {
-  checkBounds_1<T0>(arr, n);
-  arr[n]=x;
-}
 class Dictionary<T0, T1>extends Object_1 {
   equals:((a:T0, b:T0) => boolean);
   hash:((a:T0) => number);
   count:number;
+  version:number;
   data;
   set_Item(k:T0, v:T1):void {
     this.set(k, v);
   }
   ContainsKey(k:T0):boolean {
-    const h:number=this.hash(k);
-    const d:({K:T0,V:T1})[]=this.data.get(h);
+    const d:({K:T0,V:T1})[]=this.data.get(this.hash(k));
     return d==null?false:exists_4<{K:T0,V:T1}>((a:{K:T0,V:T1}) => this.equals.apply(null, [(KeyValue_1<T0, T1>(a))[0], k]), d);
   }
   TryGetValue(k:T0, res:(any | any)):boolean {
-    const h:number=this.hash(k);
-    const d:({K:T0,V:T1})[]=this.data.get(h);
+    const d:({K:T0,V:T1})[]=this.data.get(this.hash(k));
     if(d==null)return false;
     else {
       const v:FSharpOption<T1>=tryPick_1<{K:T0,V:T1}, T1>((a:{K:T0,V:T1}) => {
@@ -3482,12 +3421,14 @@ class Dictionary<T0, T1>extends Object_1 {
     const d:({K:T0,V:T1})[]=this.data.get(h);
     if(d==null){
       this.count=this.count+1|0;
+      this.version=this.version+1|0;
       this.data.set(h, new Array({K:k, V:v}));
     }
     else {
       const m:FSharpOption<number>=tryFindIndex_2<{K:T0,V:T1}>((a:{K:T0,V:T1}) => this.equals.apply(null, [(KeyValue_1<T0, T1>(a))[0], k]), d);
       if(m==null){
         this.count=this.count+1|0;
+        this.version=this.version+1|0;
         d.push({K:k, V:v});
       }
       else {
@@ -3509,32 +3450,39 @@ class Dictionary<T0, T1>extends Object_1 {
     }
   }
   get(k:T0):T1 {
-    const h:number=this.hash(k);
-    const d:({K:T0,V:T1})[]=this.data.get(h);
-    return d==null?notPresent_1<T1>():pick_1<{K:T0,V:T1}, T1>((a:{K:T0,V:T1}) => {
-      const a_1:[T0, T1]=KeyValue_1<T0, T1>(a);
-      return this.equals.apply(null, [a_1[0], k])?((Some_1<T1>(a_1[1]))as FSharpOption<T1>):null;
-    }, d);
+    const d:({K:T0,V:T1})[]=this.data.get(this.hash(k));
+    if(d==null)return notPresent_1<T1>(k);
+    else {
+      const m:FSharpOption<T1>=tryPick_1<{K:T0,V:T1}, T1>((a:{K:T0,V:T1}) => {
+        const a_1:[T0, T1]=KeyValue_1<T0, T1>(a);
+        return this.equals.apply(null, [a_1[0], k])?((Some_1<T1>(a_1[1]))as FSharpOption<T1>):null;
+      }, d);
+      return m==null?notPresent_1<T1>(k):((((m as any)).$0)as T1);
+    }
   }
   get Values():ValueCollection<T0, T1> {
     return(((new ValueCollection<T0, T1>(((this as any)as Dictionary<T0, T1>)))as any)as ValueCollection<T0, T1>);
   }
   GetEnumerator(){
-    const m=this.data;
-    return((Get0_1((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as IEnumerable_1)))as any);
+    return((new BucketsEnumerator<{K:T0,V:T1}>(this.data, (_1, _2) => _1.K===_2.K, () => this.version))as any);
   }
   add(k:T0, v:T1):void {
     const h:number=this.hash(k);
     const d:({K:T0,V:T1})[]=this.data.get(h);
     if(d==null){
       this.count=this.count+1|0;
+      this.version=this.version+1|0;
       this.data.set(h, new Array({K:k, V:v}));
     }
     else {
       exists_4<{K:T0,V:T1}>((a:{K:T0,V:T1}) => this.equals.apply(null, [(KeyValue_1<T0, T1>(a))[0], k]), d)?alreadyAdded_1<void>():void 0;
       this.count=this.count+1|0;
+      this.version=this.version+1|0;
       d.push({K:k, V:v});
     }
+  }
+  [Symbol.iterator]():Iterator<{K:T0,V:T1}> {
+    return IteratorOf(this.GetEnumerator());
   }
   static New<T0, T1>():Dictionary<T0, T1> {
     return new Dictionary<T0, T1>("New");
@@ -3551,18 +3499,9 @@ class Dictionary<T0, T1>extends Object_1 {
     this.equals=equals;
     this.hash=hash;
     this.count=0;
+    this.version=0;
     this.data=new Map();
-    const e:IEnumerator_1<{K:T0,V:T1}>=Get_2<{K:T0,V:T1}>(((init_8 as any)as IEnumerable<{K:T0,V:T1}>));
-    try {
-      while(e.MoveNext())
-        {
-          const x:{K:T0,V:T1}=e.Current;
-          this.add(x.K, x.V);
-        }
-    }
-    finally {
-      if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
-    }
+    for(const x of Each(init_8))this.add(x.K, x.V);
   }
 }
 function Dynamic_2<T0>(view:(() => Snap<T0>), set_2:((a:Element) => ((a:T0) => void))):Attr_T {
@@ -3690,13 +3629,11 @@ function ParseHTMLIntoFakeRoot_1(elem:string):Element {
     root.innerHTML=p[1]+elem.replace(rxhtmlTag_1(), "<$1></$2>")+p[2];
     function unwrap(elt:Node, a:number):Node {
       while(true)
-        {
-          if(a===0)return elt;
-          else {
-            const i:number=a;
-            elt=elt.lastChild;
-            a=i-1|0;
-          }
+        if(a===0)return elt;
+        else {
+          const i:number=a;
+          elt=elt.lastChild;
+          a=i-1|0;
         }
     }
     return(((unwrap((root as Node), p[0]))as any)as Element);
@@ -3817,6 +3754,33 @@ function init_5<T0>(n:number, m:number, f:((a:number, b:number) => T0)):((T0)[])
   for(let i=0, _1=n-1|0;i<=_1;i++)for(let j=0, _2=m-1|0;j<=_2;j++)set2D_1<T0>(array, i, j, f(i, j));
   return array;
 }
+function get2D_1<T0>(arr:((T0)[])[], n1:number, n2:number):T0 {
+  checkBounds2D_1<T0>(arr, n1, n2);
+  return arr[n1][n2];
+}
+function get_1<T0>(arr:(T0)[], n:number):T0 {
+  checkBounds_1<T0>(arr, n);
+  return arr[n];
+}
+function create2D_1<T0>(n:number, m:number, x:T0):((T0)[])[] {
+  const arr=init_7<(T0)[]>(n, (a?) => create_1<T0>(m, x));
+  ((((arr as any)as ((T0)[])[])as any)).dims=(2 as any);
+  return((arr as any)as ((T0)[])[]);
+}
+function set2D_1<T0>(arr:((T0)[])[], n1:number, n2:number, x:T0):void {
+  checkBounds2D_1<T0>(arr, n1, n2);
+  arr[n1][n2]=x;
+}
+function checkBounds2D_1<T0>(arr:((T0)[])[], n1:number, n2:number):void {
+  if(n1<0||n2<0||n1>=arr.length||n2>=(arr.length?arr[0].length:0))throw((new IndexOutOfRangeException(null))as Error);
+}
+function checkBounds_1<T0>(arr:(T0)[], n:number):void {
+  if(n<0||n>=arr.length)throw((new IndexOutOfRangeException(null))as Error);
+}
+function set_1<T0>(arr:(T0)[], n:number, x:T0):void {
+  checkBounds_1<T0>(arr, n);
+  arr[n]=x;
+}
 function EncodeList_1<T0>(encEl:((a?:void) => ((a:T0) => any))):((a?:void) => ((a:FSharpList<T0>) => any)) {
   return(u?) =>(l:FSharpList<T0>) => {
     const a:(any)[]=[];
@@ -3905,6 +3869,9 @@ class FSharpList_1<T0>{
       const m:FSharpList<T0>=e.s;
       return m.$==0?false:(((e as any)).c=(((((m as any)).$0)as T0)as any),((e as any)).s=(((((m as any)).$1)as FSharpList<T0>)as any),true);
     }, (((void 0)as any)as ((a:T_1<FSharpList<T0>, T0>) => void))))as any)as IEnumerator_1<T0>);
+  }
+  [Symbol.iterator]():Iterator<T0> {
+    return IteratorOf(this.GetEnumerator());
   }
   $:number;
   $0;
@@ -4552,7 +4519,7 @@ function ofSeq_3<T0>(xs:IEnumerable<T0>):(T0)[] {
   else if(xs instanceof FSharpList_1)return ofList_1<T0>(((xs as any)as FSharpList<T0>));
   else {
     const q:(T0)[]=[];
-    const o:IEnumerator_1<T0>=Get_2<T0>(xs);
+    const o:IEnumerator_1<T0>=Get_3<T0>(xs);
     try {
       while(o.MoveNext())
         ((q as any)).push(((o.Current)as any));
@@ -4608,11 +4575,6 @@ function foldBack_1<T0, T1>(f:((a:T0, b:T1) => T1), arr:(T0)[], zero:T1):T1 {
   for(let i=1, _1=len;i<=_1;i++)acc=f(arr[len-i|0], acc);
   return acc;
 }
-function pick_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):T1 {
-  const m:FSharpOption<T1>=tryPick_1<T0, T1>(f, arr);
-  if(m==null)throw((new KeyNotFoundException(null))as Error);
-  else return((((m as any)).$0)as T1);
-}
 function choose_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):(T1)[] {
   const q:(T1)[]=[];
   for(let i=0, _1=arr.length-1|0;i<=_1;i++){
@@ -4622,7 +4584,17 @@ function choose_1<T0, T1>(f:((a:T0) => FSharpOption<T1>), arr:(T0)[]):(T1)[] {
   }
   return q;
 }
-function Get_2<T0>(x:IEnumerable<T0>):IEnumerator_1<T0> {
+function tryFind_1<T0>(f:((a:T0) => boolean), arr:(T0)[]):FSharpOption<T0> {
+  let res:FSharpOption<T0>=null;
+  let i:number=0;
+  while(i<arr.length&&res==null)
+    {
+      f(arr[i])?res=((Some_1<T0>(arr[i]))as FSharpOption<T0>):void 0;
+      i=i+1|0;
+    }
+  return res;
+}
+function Get_3<T0>(x:IEnumerable<T0>):IEnumerator_1<T0> {
   return x instanceof Array?ArrayEnumerator_1<T0>(((x as any)as (any)[])):Equals_1<any>(typeof(x as any), "string")?StringEnumerator_1<T0>(((x as any)as string)):((x as any)).GetEnumerator();
 }
 function ArrayEnumerator_1<T0>(s:(any)[]):IEnumerator_1<T0> {
@@ -4637,9 +4609,6 @@ function StringEnumerator_1<T0>(s:string):IEnumerator_1<T0> {
     return i<s.length&&(((e as any)).c=((((s[i])as any)as T0)as any),((e as any)).s=((i+1|0)as any),true);
   }, (((void 0)as any)as ((a:T_1<number, T0>) => void))))as any)as IEnumerator_1<T0>);
 }
-function Get0_1(x:IEnumerable_1):IEnumerator {
-  return x instanceof Array?(((ArrayEnumerator_1<any>(((x as any)as (any)[])))as any)as IEnumerator):Equals_1<any>(typeof(x as any), "string")?(((StringEnumerator_1<any>(((x as any)as string)))as any)as IEnumerator):"GetEnumerator0"in(x as any)?((x as any)).GetEnumerator0():((((((x as any)as IEnumerable<any>)as any)).GetEnumerator())as IEnumerator);
-}
 class T_1<T0, T1>extends Object_1 {
   s:T0;
   c:T1;
@@ -4652,7 +4621,7 @@ class T_1<T0, T1>extends Object_1 {
     return m;
   }
   get Current():T1 {
-    return this.e===1?this.c:this.e===0?FailWith_1<T1>("Enumeration has not started. Call MoveNext."):FailWith_1<T1>("Enumeration already finished.");
+    return this.e===1?this.c:NoCurrent_1<T1>(this.e===2);
   }
   Dispose():void {
     if((((this.d)as any)as boolean))this.d(this);
@@ -4769,6 +4738,7 @@ class HashSet<T0>extends Object_1 {
   hash:((a:T0) => number);
   data;
   count:number;
+  version:number;
   SAdd(item:T0):boolean {
     return this.add(item);
   }
@@ -4779,7 +4749,7 @@ class HashSet<T0>extends Object_1 {
   add(item:T0):boolean {
     const h:number=this.hash(item);
     const arr:(T0)[]=this.data.get(h);
-    return arr==null?(this.data.set(h, (([item]as any)as (any)[])),this.count=this.count+1|0,true):this.arrContains(item, arr)?false:(arr.push(item),this.count=this.count+1|0,true);
+    return arr==null?(this.data.set(h, (([item]as any)as (any)[])),this.count=this.count+1|0,this.version=this.version+1|0,true):this.arrContains(item, arr)?false:(arr.push(item),this.count=this.count+1|0,this.version=this.version+1|0,true);
   }
   arrContains(item:T0, arr:(T0)[]):boolean {
     let c:boolean=true;
@@ -4791,26 +4761,17 @@ class HashSet<T0>extends Object_1 {
     return!c;
   }
   GetEnumerator(){
-    const m=this.data;
-    return((Get_2<T0>((((Array.prototype.concat.apply([], Array.from(m.values())))as any)as IEnumerable<T0>)))as any);
+    return((new BucketsEnumerator<T0>(this.data, (_1, _2) => _1===_2, () => this.version))as any);
   }
   ExceptWith(xs:IEnumerable<T0>):void {
-    const e:IEnumerator_1<T0>=Get_2<T0>(xs);
-    try {
-      while(e.MoveNext())
-        this.Remove(e.Current);
-    }
-    finally {
-      if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
-    }
+    for(const item of Each(xs))this.Remove(item);
   }
   get Count():number {
     return this.count;
   }
   IntersectWith(xs:IEnumerable<T0>):void {
     const other=new HashSet<T0>("Init", xs, this.equals, this.hash);
-    const m=this.data;
-    const all:(T0)[]=Array.prototype.concat.apply([], Array.from(m.values()));
+    const all:(T0)[]=Array.prototype.concat.apply([], Array.from(this.data.values()));
     for(let i=0, _1=all.length-1|0;i<=_1;i++){
       const item:T0=all[i];
       if(!other.Contains(item))this.Remove(item);
@@ -4822,8 +4783,7 @@ class HashSet<T0>extends Object_1 {
     return arr==null?false:this.arrRemove(item, arr)&&(this.count=this.count-1|0,arr.length===0?this.data["delete"](h):void 0,true);
   }
   CopyTo(arr:(T0)[], index:number):void {
-    const m=this.data;
-    const all:(T0)[]=Array.prototype.concat.apply([], Array.from(m.values()));
+    const all:(T0)[]=Array.prototype.concat.apply([], Array.from(this.data.values()));
     for(let i=0, _1=all.length-1|0;i<=_1;i++)set_1<T0>(arr, i+index|0, all[i]);
   }
   arrRemove(item:T0, arr:(T0)[]):boolean {
@@ -4837,6 +4797,9 @@ class HashSet<T0>extends Object_1 {
       }
       else i=i+1|0;
     return!c;
+  }
+  [Symbol.iterator]():Iterator<T0> {
+    return IteratorOf(this.GetEnumerator());
   }
   static New<T0>():HashSet<T0> {
     return new HashSet<T0>("New");
@@ -4862,14 +4825,8 @@ class HashSet<T0>extends Object_1 {
     this.hash=hash;
     this.data=new Map();
     this.count=0;
-    const e:IEnumerator_1<T0>=Get_2<T0>(((init_8 as any)as IEnumerable<T0>));
-    try {
-      while(e.MoveNext())
-        this.add(e.Current);
-    }
-    finally {
-      if(typeof(e as any)=="object"&&isIDisposable_1((e as any)))(((e as any)as IDisposable)).Dispose();
-    }
+    this.version=0;
+    for(const x of Each(init_8))this.add(x);
   }
 }
 function TextDoc_1(Item:{Text:Text,Dirty:boolean,Value:string}):DocNode {
@@ -5462,12 +5419,12 @@ function StartWithContinuations_1<T0>(c:((a:AsyncBody<T0>) => void), s:((a:T0) =
     else if(a.$==2)cc(((((a as any)).$0)as OperationCanceledException));
     else s(((((a as any)).$0)as T0));
   }, ct));
+  else cc(new OperationCanceledException(null, null, ((ct as any)as {c:boolean,r:((() => void))[]})));
 }
 class Event_2<T0>{
   Handlers:(((a:any, b:T0) => void))[];
   Trigger(x:T0):void {
-    const a:(((a:any, b:T0) => void))[]=((((this.Handlers)as any)as (((a:any, b:T0) => void))[])).slice();
-    for(let i=0, _1=a.length-1|0;i<=_1;i++)(get_1<((a:any, b:T0) => void)>(a, i))(null, x);
+    for(const h of((((this.Handlers)as any)as (((a:any, b:T0) => void))[])).slice())h(null, x);
   }
   Dispose():void { }
   Subscribe(observer_2:IObserver<T0>):IDisposable {
@@ -5496,7 +5453,7 @@ function ofSeqNonCopying_1<T0>(xs:IEnumerable<T0>):(T0)[] {
   else if((xs as any)===null)return[];
   else {
     const q:(T0)[]=[];
-    const o:IEnumerator_1<T0>=Get_2<T0>(xs);
+    const o:IEnumerator_1<T0>=Get_3<T0>(xs);
     try {
       while(o.MoveNext())
         q.push(o.Current);
@@ -5824,8 +5781,8 @@ class AnimatedAttrNode<T0>extends Object_1 {
     }, view);
   }
 }
-function notPresent_1<T0>():T0 {
-  throw((new KeyNotFoundException(null))as Error);
+function notPresent_1<T0>(key):T0 {
+  throw((new KeyNotFoundException("The given key '"+toStr_1(key)+"' was not present in the dictionary."))as Error);
 }
 function alreadyAdded_1<T0>():T0 {
   throw((new ArgumentException("An item with the same key has already been added.", null, null))as Error);
@@ -5877,10 +5834,9 @@ function removeHolesExcept_1(instance:Element, dontRemove:HashSet<string>):void 
   });
   foreachNotPreserved_1(instance, "[ws-attr-holes]", (e:Element) => {
     const holeAttrs:string[]=SplitChars_1((((e.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
-    for(let i=0, _1=holeAttrs.length-1|0;i<=_1;i++){
-      const attrName:string=get_1<string>(holeAttrs, i);
+    for(const attrName of holeAttrs){
       const this_1=new RegExp(TextHoleRE_1(), "g");
-      e.setAttribute(attrName, e.getAttribute(attrName).replace(this_1, ((((_2, _3) => dontRemove.Contains(_3)?_2:"")as Function)as any)));
+      e.setAttribute(attrName, e.getAttribute(attrName).replace(this_1, ((((_1, _2) => dontRemove.Contains(_2)?_1:"")as Function)as any)));
     }
   });
 }
@@ -5925,21 +5881,16 @@ function mapHoles_1(t:Element, mappings:Dictionary<string, string>):void {
   });
   foreachNotPreserved_1(t, "[ws-attr-holes]", (e:Element) => {
     const holeAttrs:string[]=SplitChars_1((((e.getAttribute("ws-attr-holes"))as any)as string), [" "], 1);
-    for(let i=0, _1=holeAttrs.length-1|0;i<=_1;i++){
-      const attrName:string=get_1<string>(holeAttrs, i);
-      e.setAttribute(attrName, fold_1<{K:string,V:string}, string>((_2, _3) => {
-        const a:[string, string]=KeyValue_1<string, string>(_3);
-        return _2.replace(new RegExp("\\${"+a[0]+"}", "ig"), "${"+a[1]+"}");
-      }, e.getAttribute(attrName), (mappings as IEnumerable<{K:string,V:string}>)));
-    }
+    for(const attrName of holeAttrs)e.setAttribute(attrName, fold_1<{K:string,V:string}, string>((_1, _2) => {
+      const a:[string, string]=KeyValue_1<string, string>(_2);
+      return _1.replace(new RegExp("\\${"+a[0]+"}", "ig"), "${"+a[1]+"}");
+    }, e.getAttribute(attrName), (mappings as IEnumerable<{K:string,V:string}>)));
   });
 }
 function fill_1(fillWith:Element, p:Node, n:Node):void {
   while(true)
-    {
-      if(fillWith.hasChildNodes())n=p.insertBefore(fillWith.lastChild, n);
-      else return;
-    }
+    if(fillWith.hasChildNodes())n=p.insertBefore(fillWith.lastChild, n);
+    else return;
 }
 function convertAttrs_1(el:Element):void {
   const attrs:NamedNodeMap=el.attributes;
@@ -6016,7 +5967,10 @@ function arrContains_1<T0>(item:T0, arr:(T0)[]):boolean {
 class KeyCollection<T0, T1>extends Object_1 {
   d:Dictionary<T0, T1>;
   GetEnumerator(){
-    return((Get_2<T0>((((map_4<{K:T0,V:T1}, T0>((kvp:{K:T0,V:T1}) => kvp.K, ((this.d)as IEnumerable<{K:T0,V:T1}>)))as any)as IEnumerable<T0>)))as any);
+    return((Get_3<T0>((((map_4<{K:T0,V:T1}, T0>((kvp:{K:T0,V:T1}) => kvp.K, ((this.d)as IEnumerable<{K:T0,V:T1}>)))as any)as IEnumerable<T0>)))as any);
+  }
+  [Symbol.iterator]():Iterator<T0> {
+    return IteratorOf(this.GetEnumerator());
   }
   constructor(d:Dictionary<T0, T1>){
     super();
@@ -6292,6 +6246,9 @@ let _c_9=Lazy((_i) => {
 });
 type _c_9 = InstanceType<typeof _c_9>
 type $StartupCode_Abbrev = InstanceType<typeof _c_9>
+function NoCurrent_1<T0>(started:boolean):T0 {
+  return started?FailWith_1<T0>("Enumeration already finished."):FailWith_1<T0>("Enumeration has not started. Call MoveNext.");
+}
 function New_18(PreviousNodes:NodeSet_1, Top:DocElemNode):RunState {
   return{PreviousNodes:PreviousNodes, Top:Top};
 }
@@ -6509,7 +6466,7 @@ let _c_13=Lazy((_i) => {
       this.StringListGet=(el:Element) => {
         const selectedOptions=((((el as any)as HTMLSelectElement)as any)).selectedOptions;
         const a=[];
-        for(const i of Iter_2(range_1<number>(0, (((selectedOptions as any)as HTMLCollection)).length-1|0))){
+        for(const i of Each(range_1<number>(0, (((selectedOptions as any)as HTMLCollection)).length-1|0))){
           const option:HTMLOptionElement=((((((selectedOptions as any)as HTMLCollection)).item(i))as any)as HTMLOptionElement);
           a.push(option.value);
         }
@@ -6540,7 +6497,7 @@ let _c_13=Lazy((_i) => {
       this.FileGetUnchecked=(el:Element) => {
         const files:FileList=((el as any)).files;
         const a=[];
-        for(const i of Iter_2(range_1<number>(0, files.length-1|0)))a.push(files.item(i));
+        for(const i of Each(range_1<number>(0, files.length-1|0)))a.push(files.item(i));
         return Some_1(a);
       };
       const g_3:((a:Element) => FSharpOption<(any)[]>)=FileGetUnchecked_1();
@@ -6662,11 +6619,84 @@ class VarDomElement extends TemplateHole {
 class ValueCollection<T0, T1>extends Object_1 {
   d:Dictionary<T0, T1>;
   GetEnumerator(){
-    return((Get_2<T1>((((map_4<{K:T0,V:T1}, T1>((kvp:{K:T0,V:T1}) => kvp.V, ((this.d)as IEnumerable<{K:T0,V:T1}>)))as any)as IEnumerable<T1>)))as any);
+    return((Get_3<T1>((((map_4<{K:T0,V:T1}, T1>((kvp:{K:T0,V:T1}) => kvp.V, ((this.d)as IEnumerable<{K:T0,V:T1}>)))as any)as IEnumerable<T1>)))as any);
+  }
+  [Symbol.iterator]():Iterator<T1> {
+    return IteratorOf(this.GetEnumerator());
   }
   constructor(d:Dictionary<T0, T1>){
     super();
     this.d=d;
+  }
+}
+class BucketsEnumerator<T0>extends Object_1 {
+  buckets;
+  same:((a:T0, b:T0) => boolean);
+  version:((a?:void) => number);
+  start:number;
+  entries;
+  hash:number;
+  items:(T0)[];
+  i:number;
+  current:T0;
+  started:boolean;
+  hasCurrent:boolean;
+  MoveNext():boolean {
+    if(this.version()!==this.start)throw((new InvalidOperationException("Collection was modified; enumeration operation may not execute.", null))as Error);
+    let found:boolean=false;
+    let next:boolean=true;
+    while(next)
+      {
+        this.i=this.i+1|0;
+        if(this.i<this.items.length){
+          if(this.i===0){
+            this.current=get_1<T0>(this.items, 0);
+            found=true;
+          }
+          else {
+            const bucket:(T0)[]=this.buckets.get(this.hash);
+            if(bucket!=null){
+              const m:FSharpOption<T0>=tryFind_1<T0>((x:T0) => this.same.apply(null, [x, get_1<T0>(this.items, this.i)]), bucket);
+              if(m==null){ }
+              else {
+                this.current=((((m as any)).$0)as T0);
+                found=true;
+              }
+            }
+          }
+          next=!found;
+        }
+        else {
+          const entry:any=this.entries.next();
+          if(entry.done)next=false;
+          else {
+            this.hash=entry.value[0];
+            this.items=entry.value[1].slice();
+            this.i=-1;
+          }
+        }
+      }
+    this.started=true;
+    this.hasCurrent=found;
+    return found;
+  }
+  get Current():T0 {
+    return this.hasCurrent?this.current:NoCurrent_1<T0>(this.started);
+  }
+  Dispose():void { }
+  constructor(buckets, same:((a:T0, b:T0) => boolean), version:((a?:void) => number)){
+    super();
+    this.buckets=buckets;
+    this.same=same;
+    this.version=version;
+    this.start=this.version();
+    this.entries=this.buckets.entries();
+    this.hash=0;
+    this.items=[];
+    this.i=0;
+    this.current=void 0;
+    this.started=false;
+    this.hasCurrent=false;
   }
 }
 let _c_15=Lazy((_i) => {
@@ -6808,7 +6838,7 @@ function IsWhiteSpace_1(c:string):boolean {
 }
 function CreateUnchecked_1(y:number, mo:number, d:number, h:number, m:number, s:number, ms:number):number {
   const d_1=new Date(y, mo-1, d, h, m, s, ms);
-  if(y<99)d_1.setFullYear(y);
+  if(y<100)d_1.setFullYear(y);
   return d_1.getTime();
 }
 function TryParseTo_1(s:string, res:any):boolean {
@@ -6820,8 +6850,8 @@ function TryParse_5(s:string):FSharpOption<number> {
   return isNaN((d as any))?null:((Some_1<number>(d))as FSharpOption<number>);
 }
 function TryParse_4<T0>(s:string, min:T0, max_2:T0, r:(any | any)):boolean {
-  const x:number=+(s as any);
-  const ok:boolean=x===x-x%1&&x>=((min as any)as number)&&x<=((max_2 as any)as number);
+  const x:number=isInteger_1(s)?+(s as any):NaN;
+  const ok:boolean=x>=((min as any)as number)&&x<=((max_2 as any)as number);
   r.set(ok?((x as any)as T0):((0 as any)as T0));
   return ok;
 }
@@ -6892,6 +6922,9 @@ interface DomNodes_DomNodes {
   $0:Node[];
 }
 type DomNodes_1 = (DomNodes_DomNodes)
+function isInteger_1(s:string):boolean {
+  return(new RegExp("^[\\t-\\r ]*[+-]?\\d+[\\t-\\r ]*$")).test((s as any));
+}
 function Create_5<T0>(f:((a?:void) => T0)):LazyRecord<T0> {
   return(((New_21(false, f, ((forceLazy_1 as any)as ((a?:void) => T0))))as any)as LazyRecord<T0>);
 }
@@ -7026,7 +7059,6 @@ type FailWith_1 = any
 type init_4 = any
 type toStr_1 = any
 type KeyValue_1 = any
-type Get_2 = any
 type Equals_1 = any
 type arrayEquals_1 = any
 type dateEquals_1 = any
@@ -7125,7 +7157,7 @@ type Apply_1 = any
 type BindInner_1 = any
 type UpdateWhile_1 = any
 type SnapshotOn_2 = any
-type Get_3 = any
+type Get_2 = any
 type WithInit_2 = any
 type AwaitEvent_1 = any
 type WithInitOption_2 = any
@@ -7168,6 +7200,7 @@ type CreateWithStorage_1 = any
 type InMemory_1 = any
 type Wrap_1 = any
 type map_5 = any
+type Get_3 = any
 type ofList_1 = any
 type sortInPlace_1 = any
 type iter_4 = any
@@ -7178,7 +7211,6 @@ type init_7 = any
 type listEmpty_1 = any
 type exists_4 = any
 type Obsolete_1<T0> = any
-type Get0_1 = any
 type distinctBy_1 = any
 type insufficientArg_1 = any
 type take_1 = any
@@ -7218,15 +7250,9 @@ type CanAnimateExit_1 = any
 type AnimateExit_1 = any
 type AnimateChange_1 = any
 type AnimateEnter_1 = any
-type checkBounds2D_1 = any
-type checkBounds_1 = any
-type create2D_1 = any
-type create_1 = any
-type set2D_1 = any
 type tryPick_1 = any
 type filter_5 = any
 type notPresent_1 = any
-type pick_1 = any
 type alreadyAdded_1 = any
 type SetFlags_1 = any
 type MapTreeReduce_1 = any
@@ -7254,6 +7280,11 @@ type Start_1 = any
 type TryFinally_1 = any
 type TryWith_1 = any
 type WithTimeout_1 = any
+type create2D_1 = any
+type set2D_1 = any
+type checkBounds2D_1 = any
+type checkBounds_1 = any
+type create_1 = any
 type CreateElemNode_1 = any
 type When_1 = any
 type MarkDone_1 = any
@@ -7280,8 +7311,10 @@ type forall_5 = any
 type protect_1 = any
 type mapInPlace_3 = any
 type mapiInPlace_1 = any
+type tryFind_1 = any
 type ArrayEnumerator_1 = any
 type StringEnumerator_1 = any
+type NoCurrent_1 = any
 type set_counter_1 = any
 type counter_1 = any
 type TryParse_3 = any
@@ -7355,6 +7388,7 @@ type CreateUnchecked_1 = any
 type TryParseTo_1 = any
 type IsWhiteSpace_1 = any
 type TryParse_5 = any
+type isInteger_1 = any
 type New_21<T0> = any
 type forceLazy_1 = any
 type cachedLazy_1 = any

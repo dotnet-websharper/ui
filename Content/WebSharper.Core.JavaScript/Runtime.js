@@ -118,6 +118,14 @@ export function CreateFuncWithArgsRest(length, f) {
   return function (...args) { return f([args.slice(0, length), args.slice(length)]) };
 }
 
+// For a function with a rest parameter at the given index, a function that takes the items as an array.
+// It is always the same object for the same function, so that delegates made from it are equal.
+export function ArrayAsRest(func, index) {
+  return func.$ArrayAsRest ??= function (...args) {
+    return func.apply(this, args.slice(0, index).concat(args[index] ?? []));
+  };
+}
+
 export function BindDelegate(func, obj) {
   var res = func.bind(obj);
   res.$Func = func;
@@ -228,20 +236,117 @@ function* IterChars(s) {
   for (let i = 0; i < s.length; i++) yield s[i];
 }
 
-function* IterEnumerable(s) {
-  const e = s.GetEnumerator();
-  try {
-    while (e.MoveNext()) yield e.Current;
-  } finally {
-    if (typeof e == "object" && "Dispose" in e) e.Dispose();
+// The JavaScript iterator for a .NET enumerator
+class SequenceIterator {
+  constructor(e) {
+    this.e = e;
   }
+  [Symbol.iterator]() {
+    return this;
+  }
+  next() {
+    try {
+      if (this.e && this.e.MoveNext()) return { done: false, value: this.e.Current };
+    } catch (err) {
+      this.return();
+      throw err;
+    }
+    return this.return();
+  }
+  return(value) {
+    const e = this.e;
+    this.e = null;
+    if (e && "Dispose" in e) e.Dispose();
+    return { done: true, value };
+  }
+}
+
+export function IteratorOf(e) {
+  return new SequenceIterator(e);
+}
+
+// IEnumerable from a function returning an enumerator
+class FunctionEnumerable {
+  constructor(f) {
+    this.GetEnumerator = f;
+  }
+  [Symbol.iterator]() {
+    return new SequenceIterator(this.GetEnumerator());
+  }
+}
+
+export function EnumerableOf(f) {
+  return new FunctionEnumerable(f);
+}
+
+// Adds the JavaScript iterator to an object literal implementing IEnumerable
+export function AsIterable(s) {
+  s[Symbol.iterator] = function () {
+    return new SequenceIterator(this.GetEnumerator());
+  };
+  return s;
+}
+
+// The rest of an object in a destructuring pattern `{ a, ...rest }`
+export function ObjectRest(obj, keys) {
+  const res = Object.assign({}, obj);
+  keys.forEach(k => { delete res[k]; });
+  return res;
+}
+
+// Items of an iterable in a destructuring pattern `[a, b]`, reads no more than `count`
+export function ArrayItems(items, count) {
+  if (Array.isArray(items)) return items;
+  const res = [];
+  for (const x of items) {
+    if (res.push(x) === count) break;
+  }
+  return res;
+}
+
+// Like `SequenceIterator`, but the result object is reused: only for the head of a `for...of`.
+class EnumeratorIterator {
+  constructor(e) {
+    this.e = e;
+    this.done = false;
+    this.value = void 0;
+  }
+  [Symbol.iterator]() {
+    return this;
+  }
+  next() {
+    try {
+      if (this.e.MoveNext()) {
+        this.value = this.e.Current;
+        return this;
+      }
+    } catch (err) {
+      this.return();
+      throw err;
+    }
+    this.done = true;
+    this.value = void 0;
+    this.return();
+    return this;
+  }
+  return() {
+    if ("Dispose" in this.e) this.e.Dispose();
+    return this;
+  }
+}
+
+// What a `for...of` loop goes through for a .NET sequence or enumerator
+export function Each(s) {
+  if (Array.isArray(s) || s instanceof GeneratorEnumerable) return s;
+  if (typeof s == "string") return s.split("");
+  return new EnumeratorIterator("GetEnumerator" in s ? s.GetEnumerator() : s);
 }
 
 // A JavaScript iterable for a .NET sequence
 export function Iter(s) {
   if (Array.isArray(s) || s instanceof GeneratorEnumerable) return s;
   if (typeof s == "string") return IterChars(s);
-  return IterEnumerable(s);
+  return new SequenceIterator(s.GetEnumerator());
 }
 
 export function ThisFunc(d) {
@@ -329,6 +434,20 @@ export function MarkResizable(arr) {
 export function MarkReadOnly(arr) {
   Object.defineProperty(arr, "readonly", { enumerable: false, writable: false, configurable: false, value: true });
   return arr;
+}
+
+let identityHashes = null;
+let lastIdentityHash = 0;
+
+// a number for an object or function, different for each of them
+export function IdentityHash(obj) {
+  identityHashes = identityHashes || new WeakMap();
+  let hash = identityHashes.get(obj);
+  if (!hash) {
+    hash = ++lastIdentityHash;
+    identityHashes.set(obj, hash);
+  }
+  return hash;
 }
 
 const Runtime = globalThis.WebSharperRuntime || {

@@ -129,6 +129,14 @@ export interface Delegate<F extends (...a: any[]) => any = (...a: any[]) => any>
   readonly $Target?: unknown
 }
 
+// For a function with a rest parameter at the given index, a function that takes the items as an array.
+// It is always the same object for the same function, so that delegates made from it are equal.
+export function ArrayAsRest(func: any, index: number) {
+  return func.$ArrayAsRest ??= function (this: any, ...args: any[]) {
+    return func.apply(this, args.slice(0, index).concat(args[index] ?? []));
+  };
+}
+
 export function BindDelegate(func: any, obj: any) {
   var res = func.bind(obj);
   res.$Func = func;
@@ -241,20 +249,120 @@ function* IterChars(s: string) {
   for (let i = 0; i < s.length; i++) yield s[i];
 }
 
-function* IterEnumerable(s: any) {
-  const e = s.GetEnumerator();
-  try {
-    while (e.MoveNext()) yield e.Current;
-  } finally {
-    if (typeof e == "object" && "Dispose" in e) e.Dispose();
+// The JavaScript iterator for a .NET enumerator
+class SequenceIterator {
+  e: any;
+  constructor(e: any) {
+    this.e = e;
   }
+  [Symbol.iterator](): any {
+    return this;
+  }
+  next(): any {
+    try {
+      if (this.e && this.e.MoveNext()) return { done: false, value: this.e.Current };
+    } catch (err) {
+      this.return();
+      throw err;
+    }
+    return this.return();
+  }
+  return(value?: any): any {
+    const e = this.e;
+    this.e = null;
+    if (e && "Dispose" in e) e.Dispose();
+    return { done: true, value };
+  }
+}
+
+export function IteratorOf(e: any): Iterator<any> {
+  return new SequenceIterator(e);
+}
+
+// IEnumerable from a function returning an enumerator
+class FunctionEnumerable {
+  GetEnumerator: () => any;
+  constructor(f: () => any) {
+    this.GetEnumerator = f;
+  }
+  [Symbol.iterator]() {
+    return new SequenceIterator(this.GetEnumerator());
+  }
+}
+
+export function EnumerableOf(f: () => any): any {
+  return new FunctionEnumerable(f);
+}
+
+// Adds the JavaScript iterator to an object literal implementing IEnumerable
+export function AsIterable(s: any): any {
+  s[Symbol.iterator] = function (this: any) {
+    return new SequenceIterator(this.GetEnumerator());
+  };
+  return s;
+}
+
+// The rest of an object in a destructuring pattern `{ a, ...rest }`
+export function ObjectRest(obj: any, keys: any[]): any {
+  const res = Object.assign({}, obj);
+  keys.forEach(k => { delete res[k]; });
+  return res;
+}
+
+// Items of an iterable in a destructuring pattern `[a, b]`, reads no more than `count`
+export function ArrayItems(items: any, count?: number): any[] {
+  if (Array.isArray(items)) return items;
+  const res: any[] = [];
+  for (const x of items) {
+    if (res.push(x) === count) break;
+  }
+  return res;
+}
+
+// Like `SequenceIterator`, but the result object is reused: only for the head of a `for...of`.
+class EnumeratorIterator {
+  e: any; done: boolean; value: any;
+  constructor(e: any) {
+    this.e = e;
+    this.done = false;
+    this.value = void 0;
+  }
+  [Symbol.iterator](): any {
+    return this;
+  }
+  next() {
+    try {
+      if (this.e.MoveNext()) {
+        this.value = this.e.Current;
+        return this;
+      }
+    } catch (err) {
+      this.return();
+      throw err;
+    }
+    this.done = true;
+    this.value = void 0;
+    this.return();
+    return this;
+  }
+  return() {
+    if ("Dispose" in this.e) this.e.Dispose();
+    return this;
+  }
+}
+
+// What a `for...of` loop goes through for a .NET sequence or enumerator
+export function Each(s: any): Iterable<any> {
+  if (Array.isArray(s) || s instanceof GeneratorEnumerable) return s;
+  if (typeof s == "string") return s.split("");
+  return new EnumeratorIterator("GetEnumerator" in s ? s.GetEnumerator() : s);
 }
 
 // A JavaScript iterable for a .NET sequence
 export function Iter(s: any): Iterable<any> {
   if (Array.isArray(s) || s instanceof GeneratorEnumerable) return s;
   if (typeof s == "string") return IterChars(s);
-  return IterEnumerable(s);
+  return new SequenceIterator(s.GetEnumerator());
 }
 
 export function ThisFunc(d: any) {
@@ -342,6 +450,20 @@ export function MarkResizable(arr: any) {
 export function MarkReadOnly(arr: any) {
   Object.defineProperty(arr, "readonly", { enumerable: false, writable: false, configurable: false, value: true });
   return arr;
+}
+
+let identityHashes: WeakMap<any, number> | null = null;
+let lastIdentityHash = 0;
+
+// a number for an object or function, different for each of them
+export function IdentityHash(obj: any): number {
+  identityHashes = identityHashes || new WeakMap();
+  let hash = identityHashes.get(obj);
+  if (!hash) {
+    hash = ++lastIdentityHash;
+    identityHashes.set(obj, hash);
+  }
+  return hash;
 }
 
 const Runtime = (globalThis as any).WebSharperRuntime || {

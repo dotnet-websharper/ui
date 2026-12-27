@@ -24,6 +24,16 @@ module internal WebSharper.Enumerator
 open WebSharper.JavaScript
 type IE<'T> = System.Collections.Generic.IEnumerator<'T>
 
+/// A module of its own, because calling the functions below from T would be a circular import
+[<JavaScript>]
+module Errors =
+    /// Error for reading the current item before the first or after the last one
+    let NoCurrent started =
+        if started then
+            failwith "Enumeration already finished."
+        else
+            failwith "Enumeration has not started. Call MoveNext."
+
 /// Represents an unfolding enumerator.
 [<Sealed; JavaScript>]
 type T<'S,'T> (s: 'S, c: 'T, n: T<'S,'T> -> bool, d: T<'S,'T> -> unit) =
@@ -49,12 +59,7 @@ type T<'S,'T> (s: 'S, c: 'T, n: T<'S,'T> -> bool, d: T<'S,'T> -> unit) =
 
     interface System.Collections.Generic.IEnumerator<'T> with
         member this.Current with get() = 
-            if e = 1 then
-                c
-            elif e = 0 then
-                failwith "Enumeration has not started. Call MoveNext."
-            else 
-                failwith "Enumeration already finished."
+            if e = 1 then c else Errors.NoCurrent (e = 2)
 
     interface System.IDisposable with
         member this.Dispose() = if As d then d this
@@ -104,7 +109,8 @@ let Get (x: seq<'T>) : IE<'T> =
 [<JavaScript(JavaScriptOptions.NoDefaultInterfaceImplementation)>]
 let Get0 (x: System.Collections.IEnumerable) : System.Collections.IEnumerator =
     if x :? System.Array then
-        As (ArrayEnumerator (As x))
+        // a T[,] is an array of row arrays with dims = 2
+        As (ArrayEnumerator (if x?dims = 2 then JS.Inline("[].concat(...$0)", x) else As x))
     elif JS.TypeOf x = JS.String then
         As (StringEnumerator (As x))
     elif JS.In "GetEnumerator0" x then

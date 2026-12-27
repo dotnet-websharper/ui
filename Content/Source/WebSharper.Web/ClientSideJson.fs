@@ -58,10 +58,33 @@ module Provider =
         fun () (x: System.DateTimeOffset) ->
             box (New [ "d" => x.DateTime.JS.ToISOString(); "o" => x?o ])
 
+    /// "yyyy-MM-dd"; the value of a DateOnly is the milliseconds of local midnight
+    let EncodeDateOnly () =
+        ()
+        fun () (x: System.DateTime) ->
+            box (x.ToString("yyyy-MM-dd"))
+
+    /// "HH:mm:ss", with a fraction if it is not zero; the value of a TimeOnly is the milliseconds since midnight
+    let EncodeTimeOnly () =
+        ()
+        fun () (x: System.TimeSpan) ->
+            box (x.ToString("c"))
+
+    /// JSON has no NaN and infinite numbers, they are strings
+    let EncodeFloat () =
+        ()
+        fun () (x: obj) ->
+            JS.Inline("typeof $0 === 'number' && !isFinite($0) ? String($0) : $0", x) : obj
+
     let EncodeBigInteger () =
         ()
         fun () (x: System.Numerics.BigInteger) ->
             box (x.ToString())
+
+    let EncodeNullable (encEl: unit -> 'T -> obj) : (unit -> obj -> obj) =
+        ()
+        fun () (x: obj) ->
+            if isNull x then null else encEl () (As<'T> x)
 
     let EncodeList (encEl: unit -> 'T -> obj) : (unit -> list<'T> -> obj) =
         ()
@@ -87,9 +110,20 @@ module Provider =
                     if JS.HasOwnProperty x name then
                         o?(name) <- enc () x?(name)
                 | OptionalFieldKind.ErasedOption ->
-                    if x?(name) ===. JS.Undefined then
+                    if x?(name) !==. JS.Undefined then
                         o?(name) <- enc () x?(name)
                 | _ -> failwith "Invalid field option kind")
+            o
+
+    /// For classes having fields with another name in JSON: pairs of the name in the object and in JSON
+    let EncodeFieldNames (enc: unit -> 'T -> obj) (names: (string * string)[]) : (unit -> 'T -> obj) =
+        ()
+        fun () x ->
+            let o = enc () x
+            for field, name in names do
+                if JS.HasOwnProperty o field then
+                    o?(name) <- o?(field)
+                    JS.Delete o field
             o
 
     let EncodeUnion (_: obj) (discr: obj) (cases: (string * (string * string * (unit -> obj -> obj) * OptionalFieldKind)[])[]) : (unit -> 'T -> obj) =
@@ -199,10 +233,35 @@ module Provider =
             else 
                 System.DateTimeOffset(Date(x :?> string).Self, System.TimeSpan.Zero)
 
+    let DecodeDateOnly() =
+        ()
+        fun () (x: obj) ->
+            // the time is there to read it as local, a date alone is UTC
+            Date(x :?> string + "T00:00:00").Self
+
+    let DecodeTimeOnly() =
+        ()
+        fun () (x: obj) ->
+            let p = (x :?> string).Split(':')
+            // as integers, so that the fraction is exact
+            let ticks : float = JS.Inline("Math.round(Number($0 || 0) * 1E7)", p.[2])
+            float p.[0] * 36E5 + float p.[1] * 6E4 + ticks / 1E4
+
+    let DecodeFloat() =
+        ()
+        fun () (x: obj) ->
+            JS.Inline("typeof $0 === 'string' ? Number($0) : $0", x) : obj
+
     let DecodeBigInteger() =
         ()
         fun () (x: obj) ->
-            bigint.Parse (As x)
+            // a string or a number
+            JS.Inline("BigInt($0)", x) : bigint
+
+    let DecodeNullable (decEl: unit -> obj -> 'T) : (unit -> obj -> obj) =
+        ()
+        fun () (x: obj) ->
+            if isNull x then null else box (decEl () x)
 
     let DecodeList (decEl: (unit -> obj -> 'T)) : (unit -> obj -> list<'T>) =
         ()
@@ -235,10 +294,20 @@ module Provider =
                     if JS.HasOwnProperty x name then
                         o?(name) <- (dec () x?(name))
                 | OptionalFieldKind.ErasedOption ->
-                    if x?(name) ===. JS.Undefined then
+                    if x?(name) !==. JS.Undefined then
                         o?(name) <- (dec () x?(name))
                 | _ -> failwith "Invalid field option kind")
             if t ===. JS.Undefined then As<'T> o else t o
+
+    /// For classes having fields with another name in JSON: pairs of the name in the object and in JSON
+    let DecodeFieldNames (dec: unit -> obj -> 'T) (names: (string * string)[]) : (unit -> obj -> 'T) =
+        ()
+        fun () (x: obj) ->
+            let o = JS.Inline("Object.assign({}, $0)", x) : obj
+            for field, name in names do
+                if JS.HasOwnProperty x name then
+                    o?(field) <- x?(name)
+            dec () o
 
     let DecodeClass (t: obj -> 'T) (fields: (string * (unit -> obj -> obj) * OptionalFieldKind)[]) (subClassDecoders: (unit -> obj -> 'T)[]) : (unit -> obj -> 'T) =
         ()
@@ -477,7 +546,6 @@ module Macro =
                             | "System.SByte"   | "System.Byte"
                             | "System.Int16"   | "System.UInt16"
                             | "System.Int32"   | "System.UInt32"
-                            | "System.Single"  | "System.Double"
                             | "System.String"  | "System.Guid"
                             | "WebSharper.Core.Json+Encoded"), []) ->
                     ok ident.Value
@@ -485,6 +553,13 @@ module Macro =
                     if isEnc then 
                         fail "JSON serialization for System.Object is not supported; only deserialization." 
                     else ok ident.Value
+                | C (T "System.Nullable`1", [t]) ->
+                    let itemEncoder = encode t
+                    if isIdent itemEncoder then
+                        ok ident.Value
+                    else
+                        itemEncoder >>= fun e ->
+                        ok (callGeneric "Nullable" [t] [e])
                 | C (T "Microsoft.FSharp.Collections.FSharpList`1", [t]) ->
                     encode t >>= fun e ->
                     ok (call "List" [e])
@@ -523,10 +598,16 @@ module Macro =
                         <| []
                 | TSType (TSType.Tuple ts) ->
                     encodeTuple (List.map TSType ts)
+                | C (T ("System.Single" | "System.Double"), []) ->
+                    ok (call "Float" [])
                 | C (T "System.DateTime", []) ->
                     ok (call "DateTime" [])
                 | C (T "System.DateTimeOffset", []) ->
                     ok (call "DateTimeOffset" [])
+                | C (T "System.DateOnly", []) ->
+                    ok (call "DateOnly" [])
+                | C (T "System.TimeOnly", []) ->
+                    ok (call "TimeOnly" [])
                 | C (T ("System.Numerics.BigInteger" | "System.Int64" | "System.UInt64"), []) ->
                     ok (call "BigInteger" [])
                 | C (td, args) ->                    
@@ -821,6 +902,25 @@ module Macro =
                                 | _ -> None
                             )
                             |> Array.ofSeq
+                        // the field of an auto-property that has its own accessors is named `Name$field`, see
+                        // AutoProperties in the C# ProjectReader
+                        let fieldNames =
+                            let rec collect (cls: M.IClassInfo) =
+                                [
+                                    for KeyValue(n, f) in cls.Fields do
+                                        match f.CompiledForm with
+                                        | M.InstanceField jsName when n.EndsWith ">k__BackingField" && jsName.EndsWith "$field" ->
+                                            NewArray [ cString jsName; cString (jsName.Substring(0, jsName.Length - 6)) ]
+                                        | _ -> ()
+                                    match cls.BaseClass |> Option.bind (fun b -> comp.GetClassInfo b.Entity) with
+                                    | Some bCls -> yield! collect bCls
+                                    | None -> ()
+                                ]
+                            collect cls
+                        let ok e =
+                            match fieldNames with
+                            | [] -> ok e
+                            | _ -> ok (call "FieldNames" [ e; NewArray fieldNames ])
                         let getFields (cls: M.IClassInfo) =
                             let rec collect acc (cls: M.IClassInfo) =
                                 match cls.BaseClass with
